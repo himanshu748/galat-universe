@@ -1,0 +1,17 @@
+docs/
+tests/
+README.md
+playwright.config.ts
+scripts/fixture.mjs
+scripts/class-check.mjs
+scripts/classroom-lan.mjs
+next-env.d.ts
+.secrets/
+.env*
+node_modules/
+.next/
+.amplify/
+test-results/
+out/
+*.tsbuildinfo
+ops/
