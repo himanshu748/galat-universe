@@ -20,7 +20,7 @@ export default function Masthead({hi,language,view,online,openTown,home}:{
       <div className="homeLinks">
         {openTown?<button className="villageEntry" aria-current={active('map')} onClick={openTown}><Box/>{t('3D Navgaon','3D नवगाँव')}</button>:<a href="/#navgaon"><Box/>{t('3D Navgaon','3D नवगाँव')}</a>}
         <a href={view==='class'?'/#reality':'#reality'} aria-current={active('reality')}><ScanLine/>{t('Reality Check','वीडियो जाँच')}</a>
-        {online&&<a aria-current={active('class')} href="/classroom" onClick={view==='class'?e=>e.preventDefault():undefined}><UsersRound/>{t('Live classroom','लाइव कक्षा')}</a>}
+        {online&&<a aria-current={active('class')} href="/classroom" onClick={view==='class'?e=>e.preventDefault():undefined}><UsersRound/><span className="wideOnly">{t('Live classroom','लाइव कक्षा')}</span><span className="slimOnly">{t('Classroom','कक्षा')}</span></a>}
       </div>
     </nav>
     <div className="languages"><button lang="en" aria-pressed={!hi} onClick={()=>language(false)}>English</button><button lang="hi" aria-pressed={hi} onClick={()=>language(true)}>हिंदी</button></div>

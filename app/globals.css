@@ -113,7 +113,9 @@ footer button{text-decoration:underline;padding:10px 0}
  .intro{margin:22px 0}.lead h1{margin:12px 0}.mast .logo{font-size:20px}
  .notebook{padding:22px}.modelNote{font-size:12px}
 }
+.slimOnly{display:none}
 @media(max-width:580px){
+ .wideOnly{display:none}.slimOnly{display:inline}
  .logo svg{width:31px;height:34px}.mast .logo{font-size:17px;gap:5px}.languages button{font-size:12px;padding:5px 10px}
  .mast .topNav :is(button,a){padding:8px 1px 10px;flex-direction:column;gap:4px;font-size:clamp(10px,2.8vw,13px)}
  .intro{margin:18px 0}h1{font-size:clamp(29px,7.7vw,40px)}h2{font-size:25px;margin:14px 0 8px}p,.intro p{font-size:14px}
