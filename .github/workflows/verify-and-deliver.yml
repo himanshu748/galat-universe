@@ -108,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           log="$RUNNER_TEMP/amplify.log"
-          aws amplifygen3 deploy --app galat-universe -e preview | tee "$log"
+          aws amplifygen3 deploy --app galat-universe -e preview 2>&1 | tee "$log"
           url=$(awk '/Visit: +https:/{print $2}' "$log" | tail -1)
           test -n "$url"
           curl -fsSL --retry 4 "${url%/}/" -o "$RUNNER_TEMP/home.html"
