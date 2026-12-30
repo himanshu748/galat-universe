@@ -84,3 +84,6 @@ export function hear(text:string):Heard|null{
   if(slowing.test(s))return {belief:'fade',right:keeps.test(s)}
   return null
 }
+
+/** A sentence typed on the home page, waiting for My universe to open and hear it. */
+export const spoken={text:''}

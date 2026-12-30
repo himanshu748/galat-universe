@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowDown,ArrowRight,Check,Download,Link2,Pause,Play,Quote,RotateCcw,ShieldQuestion} from 'lucide-react'
-import {beliefs,count,g,hear,ours,place,worldLink,worldMotion,type Belief,type World} from '../../lib/galat'
+import {beliefs,count,g,hear,ours,place,spoken,worldLink,worldMotion,type Belief,type World} from '../../lib/galat'
 import type {Controls,mount} from '../navgaon/engine'
 import {frontPage,idea,paperImage,paperLine,paperName} from './stories'
 
@@ -83,6 +83,12 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
     return ()=>cancelAnimationFrame(id)
   },[playing])
 
+  useEffect(()=>{
+    if(!spoken.text)return
+    const text=spoken.text
+    spoken.text='';write(text);listen(text)
+  },[])
+
   function show(b:Belief|null){
     look(b)
     Object.assign(ref.current,{focus:b&&place[b],angle:b?.19:.38,zoom:b?1.16:1})
@@ -95,8 +101,8 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
     if(playing)seek(0)
     go(next)
   }
-  function listen(){
-    const heard=hear(sentence)
+  function listen(text=sentence){
+    const heard=hear(text)
     if(!heard){answer(t('I can’t turn that into a law yet. Pick the closest one below.','इससे अभी नियम नहीं बना पाया। नीचे से सबसे मिलता-जुलता चुनें।'));return}
     if(heard.right){
       answer(t('That is how our universe already works. Switch on the opposite below and see what breaks.','हमारा यूनिवर्स ऐसे ही चलता है। नीचे इसका उल्टा चुनें और देखें क्या बिगड़ता है।'))

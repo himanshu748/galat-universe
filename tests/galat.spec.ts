@@ -3,7 +3,7 @@ const base='http://127.0.0.1:34761/'
 test('a sentence becomes the law, the paper reports it and the mind change is counted once',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message))
   await page.goto(base)
-  await page.getByRole('link',{name:'Make it the law'}).click()
+  await page.locator('.mast').getByRole('link',{name:'My universe'}).click()
   await expect(page.locator('.leadStory h2')).toHaveText('Nothing strange happens in Navgaon')
   await expect(page.locator('.trial')).toHaveCount(0)
   const say=page.getByRole('textbox')

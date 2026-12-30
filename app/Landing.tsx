@@ -6,7 +6,7 @@ import Scene from './Scene'
 import type {WelcomeProps} from './Universe'
 import {lesson, type Lab} from '../lib/labs'
 import {mapLink, readSetting, stamps} from '../lib/navgaon'
-import {beliefs, ours, worldLink} from '../lib/galat'
+import {beliefs, ours, spoken, worldLink, type World} from '../lib/galat'
 import {idea, paperName} from './galat/stories'
 
 function QuickTest({hi}:{hi:boolean}){
@@ -50,6 +50,7 @@ function QuickTest({hi}:{hi:boolean}){
 export default function Landing({hi,language}:WelcomeProps){
   const t=(en:string,hn:string)=>hi?hn:en
   const [gravity,setGravity]=useState(0)
+  const [sentence,write]=useState('')
   const [earned,setEarned]=useState<Lab[]>([])
   useEffect(()=>{
     setGravity(readSetting())
@@ -60,6 +61,14 @@ export default function Landing({hi,language}:WelcomeProps){
     {id:'glide',icon:Trophy,question:t('What stops a sliding puck?','फिसलती गोटी कैसे रुकेगी?')},
     {id:'drop',icon:Trees,question:t('Do heavier balls fall faster?','क्या भारी गेंद पहले गिरेगी?')}
   ]
+  const tries:[string,World][]=[
+    [t('Heavy falls first','भारी चीज़ पहले गिरती है'),{...ours,heavy:true}],
+    [t('Moving things stop','चीज़ें अपने आप रुक जाती हैं'),{...ours,fade:true}]
+  ]
+  function say(text:string){
+    spoken.text=text.trim()
+    location.hash=spoken.text?'galat':worldLink(tries[0][1])
+  }
   const portals=[
     {id:'lab',href:'#lab',name:t('Solo lab','एकल प्रयोग'),desc:t('Pick a theory, change the cart’s motion and test your prediction.','अनुमान चुनें, ट्रॉली की चाल बदलें और अपना अनुमान परखें।')},
     {id:'town',href:mapLink(gravity),name:t('3D Navgaon','3D नवगाँव'),desc:t('Change gravity across three experiments. Collect stamps and challenge a friend.','तीन प्रयोगों का गुरुत्व बदलें। मुहरें जुटाएँ और दोस्त को चुनौती दें।')},
@@ -67,27 +76,30 @@ export default function Landing({hi,language}:WelcomeProps){
     {id:'room',href:'/classroom',name:t('Live classroom','लाइव कक्षा'),desc:t('Host a class or join by QR code. Vote privately and see how many minds changed.','कक्षा चलाएँ या QR कोड से जुड़ें। गुप्त वोट दें और देखें कितनों की राय बदली।')}
   ]
   return <main className="landing">
+    <div className="sky">
     <Masthead view="home" hi={hi} language={language} online openTown={()=>{location.hash=mapLink(gravity)}}/>
     <section className="opening">
-      <div className="openingInner">
         <div className="introCopy">
-          <div className="openingTag"><Orbit/>{t('Interactive physics playground','खेल-खेल में भौतिकी')}</div>
-          <h1>{t('What if your','अगर आपका')}<br/><em>{t('wrong answer','ग़लत जवाब')}</em><br/>{t('were right?','सही होता?')}<svg viewBox="0 0 48 50" aria-hidden="true"><path d="M6 24 14 4M17 32 39 16M21 43 41 42"/></svg></h1>
-          <p>{t('Tell Navgaon what you believe. The village will obey your physics, and the morning paper will report the damage.','नवगाँव को बताइए आप क्या मानते हैं। गाँव आपके नियमों से चलेगा और सुबह का अख़बार नुक़सान की ख़बर छापेगा।')}</p>
+          <h1>{t('What if your ','अगर आपका ')}<em>{t('wrong answer','ग़लत जवाब')}<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M206 9C120-3 12 10 7 44c-5 32 92 43 163 41 74-2 126-19 124-45C292 13 214 5 128 12"/></svg></em>{t(' were right?',' सही होता?')}</h1>
+          <p>{t('Tell this village what you believe about how things move. It will obey you and tomorrow’s paper will report the damage.','इस गाँव को बताइए कि चीज़ें कैसे चलती हैं। यह आपकी बात मानेगा और कल का अख़बार नुक़सान की ख़बर छापेगा।')}</p>
+          <form className="sayIt" onSubmit={e=>{e.preventDefault();say(sentence)}}>
+            <input value={sentence} maxLength={140} onChange={e=>write(e.target.value)} aria-label={t('Your idea in your own words','अपने शब्दों में आपका विचार')} placeholder={t('I think bricks fall faster','मुझे लगता है ईंट जल्दी गिरती है')}/>
+            <button><span>{t('Make it the law','नियम बनाएँ')}</span><ArrowRight/></button>
+          </form>
           <div className="heroLinks">
-            <a href="#galat">{t('Make it the law','इसे नियम बनाएँ')} <ArrowRight/></a>
-            <a href={mapLink(gravity)}><Box/>{t('Explore in 3D','3D में घूमें')}</a>
+            {tries.map(([text,world])=><a key={text} href={worldLink(world)} onClick={()=>{spoken.text=text}}>“{text}”</a>)}
+            <a className="walk" href={mapLink(gravity)}><Box/>{t('Explore in 3D','3D में घूमें')}</a>
           </div>
         </div>
         <nav className="island" aria-label={t('Navgaon experiments','नवगाँव के प्रयोग')}>
-          <img src="/navgaon.webp" width="1962" height="801" alt="" fetchPriority="high"/>
+          <img src="/village.webp" width="1700" height="1095" alt="" fetchPriority="high"/>
           {pins.map(({id,icon:Icon,question})=><a key={id} className={'place '+id} href={'#v1-'+id+'-'+gravity}>
             <strong>{earned.includes(id)?<CircleCheck aria-label={t('Stamp earned','मुहर मिली')}/>:<Icon/>}{lesson(id,hi).name}</strong>
             <span>{question} <ArrowRight/></span>
           </a>)}
         </nav>
-      </div>
     </section>
+    </div>
     <section className="clippings">
       <h2>{t('Pick a wrong answer. Read the news.','ग़लत जवाब चुनें। ख़बर पढ़ें।')}</h2>
       <div>{beliefs.map(b=><a key={b} href={worldLink({...ours,[b]:true})}>
