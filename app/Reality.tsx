@@ -138,7 +138,7 @@ export default function Reality({hi}:{hi:boolean}){
     <small>{t('A result needs three samples, two clearly separated predictions and one model within the estimated error at every sample. The estimate uses the selected pixel error and half a frame per timestamp. It cannot correct camera motion, perspective or variable frame rates.','तीन नमूने, दो स्पष्ट अंतर और हर नमूने में त्रुटि सीमा के भीतर एक नियम ज़रूरी है। अनुमान में चुनी गई पिक्सेल त्रुटि और हर समय पर आधा फ़्रेम शामिल है। कैमरा हिलना, परिप्रेक्ष्य और बदलती फ़्रेम दर इससे ठीक नहीं होते।')}</small>
   </section>
   return <div className="rc">
-    <div className="tourTop"><a href="#">{t('← Back to lesson','← पाठ पर लौटें')}</a>
+    <div className="tourTop"><a href="#lab">{t('← Back to lesson','← पाठ पर लौटें')}</a>
       <span className="eyebrow">{t('MOTION   /   FIELD LAB','गति   /   प्रयोगशाला')}</span></div>
     <div className="intro"><h1>{t('Reality Check','हकीकत की जाँच')}</h1>
       <p>{t('When the cart brakes, does the ball follow? Test both predictions against a video.','ब्रेक लगने पर क्या गेंद भी ट्रॉली के साथ रुकती है? वीडियो से दोनों अनुमानों को जाँचें।')}</p></div>

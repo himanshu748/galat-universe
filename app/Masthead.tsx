@@ -1,5 +1,5 @@
 import {Box,FlaskConical,ScanLine,UsersRound} from 'lucide-react'
-type View='lab'|'map'|'reality'|'class'
+type View='home'|'lab'|'map'|'reality'|'class'
 export default function Masthead({hi,language,view,online,openTown,home}:{
   hi:boolean,language:(on:boolean)=>void,view:View,online:boolean,openTown?:()=>void,home?:()=>void
 }){
@@ -15,7 +15,7 @@ export default function Masthead({hi,language,view,online,openTown,home}:{
       </svg>Galat Universe
     </a>
     <nav className="topNav" aria-label={t('Main','मुख्य')}>
-      {home?<button aria-current={active('lab')} onClick={home}><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</button>:<a href="/"><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</a>}
+      {home?<button aria-current={active('lab')} onClick={home}><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</button>:<a href="/#lab"><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</a>}
       <div className="homeLinks">
         {openTown?<button className="villageEntry" aria-current={active('map')} onClick={openTown}><Box/>{t('3D Navgaon','3D नवगाँव')}</button>:<a href="/#navgaon"><Box/>{t('3D Navgaon','3D नवगाँव')}</a>}
         <a href={view==='class'?'/#reality':'#reality'} aria-current={active('reality')}><ScanLine/>{t('Reality Check','वीडियो जाँच')}</a>

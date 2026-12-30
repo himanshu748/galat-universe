@@ -195,6 +195,6 @@ export default function Classroom(){
       <div className="session"><span>{t('Expires','समाप्ति')} {new Date(room.expires).toLocaleTimeString(hi?'hi-IN':'en-IN',{hour:'2-digit',minute:'2-digit'})} · {t('Anonymous seats','गुमनाम सीटें')}</span>
         {host&&(closing?<div><button onClick={()=>confirmClose(false)}>{t('Cancel','रद्द करें')}</button><button data-op="close" disabled={busy} onClick={()=>send('close')}>{t('End & delete votes','समाप्त कर मत मिटाएँ')}</button></div>:<button onClick={()=>confirmClose(true)}>{t('End class','कक्षा समाप्त करें')}</button>)}</div>
     </>}
-    <footer><a href="/">← {t('Solo lab','एकल प्रयोग')}</a><span>{t('Galat Universe   /   Classroom','गलत यूनिवर्स   /   कक्षा')}</span></footer>
+    <footer><a href="/#lab">← {t('Solo lab','एकल प्रयोग')}</a><span>{t('Galat Universe   /   Classroom','गलत यूनिवर्स   /   कक्षा')}</span></footer>
   </main>
 }

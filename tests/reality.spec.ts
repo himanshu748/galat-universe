@@ -7,7 +7,7 @@ const url='http://127.0.0.1:34761/'
 const offline=pathToFileURL(resolve('out/Galat-Universe.html')).href+'#reality'
 const noOverflow=async(p:Page)=>expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
 test('from guided lesson to visible model check, control and Hindi replay',async({page},info)=>{
-  await page.goto(url)
+  await page.goto(url+'#lab')
   await page.locator('.homeLinks a').first().click()
   await expect(page.locator('.rcNotice')).toContainText('Simulated')
   await expect(page.locator('table')).toHaveCount(0)

@@ -6,7 +6,7 @@ const css = readFileSync('app/globals.css','utf8')
   .replaceAll('/station.webp',embed('station.webp','image/webp'))
   .replaceAll('/jakarta.woff2',embed('jakarta.woff2','font/woff2'))
 const result=await build({
-  stdin:{contents:'import {createRoot} from "react-dom/client";import Page from "./app/page";createRoot(document.getElementById("root")).render(<Page/>)',resolveDir:process.cwd(),loader:'tsx'},
+  stdin:{contents:'import {createRoot} from "react-dom/client";import Page from "./app/Universe";createRoot(document.getElementById("root")).render(<Page/>)',resolveDir:process.cwd(),loader:'tsx'},
   bundle:true,jsx:'automatic',minify:true,write:false,legalComments:'inline',
   define:{'process.env.NODE_ENV':'"production"'}
 })

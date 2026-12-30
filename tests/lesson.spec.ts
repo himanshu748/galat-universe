@@ -1,7 +1,7 @@
 import {test, expect} from '@playwright/test'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
-const url='http://127.0.0.1:34761/'
+const url='http://127.0.0.1:34761/#lab'
 const offline=pathToFileURL(resolve('out/Galat-Universe.html')).href
 for (const [width, lang, address] of [[1320,'en',url],[360,'hi',offline],[390,'en',offline],[1024,'hi',url]] as const) {
   test('complete lesson at '+width+' in '+lang, async({page},testInfo)=>{
