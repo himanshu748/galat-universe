@@ -1,0 +1,118 @@
+name: Verify and deliver
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    concurrency:
+      group: verify-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npm run typecheck
+      - name: Check the browser and offline downloads
+        run: |
+          google-chrome --version
+          test -s out/Galat-Universe.html
+          test -s out/Navgaon-3D.html
+          if test -f app/quest/page.tsx; then test -s out/The-Last-Train.html; fi
+      - run: npm run test:browser
+      - name: Check teacher sign-in and ownership against local fixtures
+        run: node tests/teacher-flow.mjs
+      - name: Save tested offline editions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: galat-offline-${{ github.sha }}
+          path: out/*.html
+          if-no-files-found: error
+          retention-days: 14
+
+  preview:
+    name: Deploy Amplify preview
+    needs: verify
+    if: >-
+      github.repository == 'himanshu748/galat-universe' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.GALAT_PREVIEW_ROLE_ARN != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: galat-amplify-preview
+      cancel-in-progress: false
+    steps:
+      - name: Skip superseded commits
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$latest" = "$GITHUB_SHA" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "A newer main commit exists. Skipping this deployment." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.revision.outputs.current == 'true'
+        with:
+          persist-credentials: false
+      - name: Check AWS CLI for Amplify Gen 3
+        if: steps.revision.outputs.current == 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          if ! aws amplifygen3 help >/dev/null 2>&1; then
+            curl -fsSL --retry 3 https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscli.zip
+            unzip -q awscli.zip
+            sudo ./aws/install --update
+          fi
+          aws --version
+          aws amplifygen3 help >/dev/null
+      - name: Get short-lived AWS credentials
+        if: steps.revision.outputs.current == 'true'
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.GALAT_PREVIEW_ROLE_ARN }}
+          aws-region: us-east-1
+          role-session-name: galat-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy this revision and verify the preview
+        if: steps.revision.outputs.current == 'true'
+        env:
+          AWS_PAGER: ''
+          AWS_AMPLIFY_TELEMETRY: '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/amplify.log"
+          aws amplifygen3 deploy --app galat-universe -e preview | tee "$log"
+          url=$(awk '/Visit: +https:/{print $2}' "$log" | tail -1)
+          test -n "$url"
+          curl -fsSL --retry 4 "${url%/}/" -o "$RUNNER_TEMP/home.html"
+          grep -qi 'Galat Universe' "$RUNNER_TEMP/home.html"
+          curl -fsSL --retry 4 "${url%/}/classroom" -o "$RUNNER_TEMP/classroom.html"
+          grep -q 'classroom' "$RUNNER_TEMP/classroom.html"
+          echo "Verified [preview]($url) and classroom for \`$GITHUB_SHA\`." >> "$GITHUB_STEP_SUMMARY"
