@@ -9,9 +9,9 @@ type Tally={law:Belief,kept:number,changed:number}
 type Motion=ReturnType<typeof worldMotion>
 
 /** Side view for devices without WebGL. It uses the same numbers as the 3D village. */
-function Diagram({m,world}:{m:Motion,world:World}){
+function Diagram({m,world,view}:{m:Motion,world:World,view:string}){
   const dot=(x:number,y:number,odd:boolean)=><circle cx={x} cy={y} r="11" fill={odd?'#f65a24':'none'} stroke={odd?'#fff':'#236af0'} strokeWidth="4"/>
-  return <svg className="galatFlat" viewBox="0 0 720 440" aria-hidden="true">
+  return <svg className="galatFlat" viewBox={view} aria-hidden="true">
     <path d="M30 130H690M30 420H690M30 285H690" stroke="#ffffff90" strokeWidth="3"/>
     <rect x={60+m.cart*150-30} y="112" width="60" height="17" rx="5" fill="#233248"/>
     {world.carry&&dot(60+m.ball.real*150,100-m.height*58,false)}{dot(60+m.ball.odd*150,100-m.height*58,true)}
@@ -32,6 +32,7 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
   const [loading,load]=useState(true)
   const [note,say]=useState('')
   const [photo,print]=useState('')
+  const [noStill,dropStill]=useState(false)
   const [atlas,setAtlas]=useState<Tally[]>()
   const [verdicts,decide]=useState<Partial<Record<Belief,'kept'|'changed'>>>({})
   const canvas=useRef<HTMLCanvasElement>(null)
@@ -51,6 +52,10 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
     return ()=>{dead=true;engine.current?.dispose();engine.current=null}
   },[])
   const star=beliefs.find(b=>world[b])??null
+  /* Without WebGL, a picture taken in the 3D village stands behind the working diagram. */
+  const stills=failed&&online&&!noStill
+  const still=(name:Belief|null)=>stills?`/still-${name??'village'}.webp`:''
+  const press=failed?still(star):photo
   useEffect(()=>{
     ref.current.world=world
     if(loading||failed)return
@@ -102,7 +107,7 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
   }
   async function save(){
     try{
-      const blob=await paperImage(world,hi,location.host||'Galat Universe',failed?'':photo)
+      const blob=await paperImage(world,hi,location.host||'Galat Universe',press)
       const file=new File([blob],'navgaon-times.png',{type:'image/png'})
       if(matchMedia('(pointer: coarse)').matches&&navigator.canShare?.({files:[file]})){
         await navigator.share({files:[file]}).catch(()=>{});return
@@ -143,7 +148,7 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
     <div className="navGrid">
       <section className="townView">
         <div className="modelView galatSky" data-odd={total}>
-          {failed?<Diagram m={m} world={world}/>:<canvas ref={canvas} aria-label={t('3D village running on your laws. Drag to rotate.','आपके नियमों से चलता 3D गाँव। घुमाने के लिए खींचें।')}/>}
+          {failed?<>{stills&&<img className="galatStill" src={still(focus&&world[focus]?focus:null)} onError={()=>dropStill(true)} alt={t('Navgaon village, running on your laws','आपके नियमों से चलता नवगाँव')}/>}<Diagram m={m} world={world} view={stills&&focus?{carry:'20 10 680 135',heavy:'150 140 400 155',fade:'20 370 680 60'}[focus]:'0 0 720 440'}/></>:<canvas ref={canvas} aria-label={t('3D village running on your laws. Drag to rotate.','आपके नियमों से चलता 3D गाँव। घुमाने के लिए खींचें।')}/>}
           {!failed&&loading&&<span className="modelLoader" role="status">{t('Building Navgaon…','नवगाँव बन रहा है…')}</span>}
           <div className="galatKey">
             <span><i className="oddDot"/>{total?t('Your law','आपका नियम'):t('Every law is ours','सब नियम हमारे')}</span>
@@ -181,7 +186,7 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
 
     <section className="paper" id="paper" aria-label={paperName(hi)} key={worldLink(world)}>
       <header><strong>{paperName(hi)}</strong><span>{paperLine(world,hi)}</span></header>
-      <article className="leadStory"><h2>{lead.title}</h2>{photo&&!failed&&<img src={photo} width="1000" height="440" alt=""/>}<p>{lead.text}</p></article>
+      <article className="leadStory"><h2>{lead.title}</h2>{press&&<img src={press} width="1000" height="440" alt=""/>}<p>{lead.text}</p></article>
       {rest.length>0&&<div className="columns">{rest.map(s=><article key={s.title}><h3>{s.title}</h3><p>{s.text}</p></article>)}</div>}
     </section>
     <div className="paperTools">

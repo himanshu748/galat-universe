@@ -43,6 +43,8 @@ test('without WebGL the laws still show and the lab link opens the matching expe
   await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null})
   await page.goto(base+'#galat-001')
   await expect(page.locator('.galatFlat')).toBeVisible()
+  await expect(page.locator('.galatStill')).toHaveAttribute('src','/still-fade.webp')
+  expect(await page.locator('.leadStory img').evaluate((i:HTMLImageElement)=>i.decode().then(()=>i.naturalWidth))).toBeGreaterThan(500)
   await page.getByRole('link',{name:/Test it in the lab/}).click()
   await expect(page.getByRole('heading',{name:'What stops the puck?'})).toBeVisible()
 })

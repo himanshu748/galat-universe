@@ -124,7 +124,8 @@ export async function paperImage(w:World,hi:boolean,address:string,photo=''):Pro
   let y=wrap(lead.title,edge,350,W-edge*2,hi?78:84,`800 $px ${plain}`,hi?100:90)
   if(picture){
     c.filter='sepia(.45) contrast(1.05)'
-    c.drawImage(picture,edge,y-48,W-edge*2,(W-edge*2)*.44)
+    const cut=picture.width*.44
+    c.drawImage(picture,0,(picture.height-cut)/2,picture.width,cut,edge,y-48,W-edge*2,(W-edge*2)*.44)
     c.filter='none'
     y+=(W-edge*2)*.44+20
   }
