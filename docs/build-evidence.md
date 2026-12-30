@@ -1,3 +1,11 @@
+# Galat Universe 0.7.0 · 30 December 2026
+
+The wrong-answer universe, the front page, the trial, the practice class and the mind-change count were added on a branch. The AWS Amplify skill's backend rules were followed for the new migration: a new file, tables in `public`, row level security on, no browser grants and server-only functions.
+
+**Local checks.** 34 model, newspaper and database tests, 25 Chromium scenarios and the native Amplify build passed. The database tests run the same three migrations in PGlite. Test votes and the 11 practice learners are simulated. This version had not been deployed when this entry was written.
+
+---
+
 # Galat Universe 0.6.0
 
 # Teacher accounts and cleanup · 29 December 2026
