@@ -1,8 +1,14 @@
 # Galat Universe · AWS preview
 
-**29 December 2026 · v0.6.0 · Amplify Gen 3 · us-east-1**
+**30 December 2026 · v0.6.0 · Amplify Gen 3 · us-east-1**
 
-[Open the lesson](https://preview-wyu3--galat-universe.amplify.app) · [Host or join](https://preview-wyu3--galat-universe.amplify.app/classroom) · [3D Navgaon](https://preview-wyu3--galat-universe.amplify.app/#navgaon) · [Reality Check](https://preview-wyu3--galat-universe.amplify.app/#reality) · [AWS deployment monitor](https://us-east-1.console.aws.amazon.com/amplifygen3/apps/galat-universe/deployments/preview/rs6opq2gkf)
+[Open Galat Universe](https://preview-wyu3--galat-universe.amplify.app/) · [Skip to the lesson](https://preview-wyu3--galat-universe.amplify.app/#lab) · [Host or join](https://preview-wyu3--galat-universe.amplify.app/classroom) · [3D Navgaon](https://preview-wyu3--galat-universe.amplify.app/#navgaon) · [Reality Check](https://preview-wyu3--galat-universe.amplify.app/#reality) · [AWS deployment monitor](https://us-east-1.console.aws.amazon.com/amplifygen3/apps/galat-universe/deployments/preview/omnpmvtaoi)
+
+## Take a quick tour
+
+Tap a landmark to test motion, mass or friction. **Explore in 3D** opens the village with a shared gravity control. Select the planet logo to return home. Scroll down to try **Hit the brakes** and follow the link to Reality Check to see how measurements separate two predictions. Sample evidence is simulated. You can also mark your own video locally.
+
+For an offline class, download the standalone HTML. It opens directly in the guided lesson and includes the village and video lab. Live voting requires internet access.
 
 ## Try a class on two devices
 

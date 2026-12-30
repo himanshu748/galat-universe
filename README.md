@@ -2,15 +2,17 @@
 
 Two students predict the same catch with different explanations. Which experiment tells them apart? This bilingual physics lab runs in English and Hindi. It includes a guided lesson, three simulations, a teacher-led classroom and a local video measurement tool. Learners need no account, name or camera. Hosting on AWS requires a verified email account.
 
-[Play the lesson](https://preview-wyu3--galat-universe.amplify.app) · [Explore 3D Navgaon](https://preview-wyu3--galat-universe.amplify.app/#navgaon) · [Open a classroom](https://preview-wyu3--galat-universe.amplify.app/classroom)
+[Visit Navgaon](https://preview-wyu3--galat-universe.amplify.app/) · [Play the lesson](https://preview-wyu3--galat-universe.amplify.app/#lab) · [Explore 3D Navgaon](https://preview-wyu3--galat-universe.amplify.app/#navgaon) · [Open a classroom](https://preview-wyu3--galat-universe.amplify.app/classroom)
 
-![Navgaon Station simulation with the two competing explanations](docs/lesson.png)
+![Galat Universe and its three playable landmarks](docs/navgaon-home.webp)
+
+Start with the floating village. Select Navgaon Station, Cricket Lane or the Courtyard to test an idea. Completed experiments leave a stamp on the map in this browser. Try **Hit the brakes** on the homepage and watch two predictions that once agreed land 1.5 metres apart. Open **Reality Check** to compare the models against synthetic examples or a video on your own device.
 
 ## Open the AWS preview
 
-Use **Create teacher account**, verify your email and sign in to host. You can resume up to three simultaneous rooms across devices. Try [the solo lesson](https://preview-wyu3--galat-universe.amplify.app) or [the classroom](https://preview-wyu3--galat-universe.amplify.app/classroom). Follow the [cross-device guide](docs/preview.md) to project the invitation, join by phone and run the optional cloud checks. The desktop and mobile layouts share a bilingual navigation bar. Select the expand icon on the guided experiment or **Enlarge** below the classroom QR code. Escape returns to the original view.
+Use **Create teacher account**, verify your email and sign in to host. You can resume up to three simultaneous rooms across devices. Try [the solo lesson](https://preview-wyu3--galat-universe.amplify.app/#lab) or [the classroom](https://preview-wyu3--galat-universe.amplify.app/classroom). Follow the [cross-device guide](docs/preview.md) to project the invitation, join by phone and run the optional cloud checks. The desktop and mobile layouts share a bilingual navigation bar. Select the expand icon on the guided experiment or **Enlarge** below the classroom QR code. Escape returns to the original view.
 
-The station backdrop was generated for this project. The overlaid paths, cart and ball use the model in lib/physics.ts. The design includes Plus Jakarta Sans and Lucide icons with licence notices in public and in both standalone exports.
+The village panorama, activity illustrations and station backdrop were generated for this project. The homepage uses locally hosted Fraunces under the SIL Open Font License in public/fraunces-license.txt. The overlaid paths, cart and ball use the model in lib/physics.ts. The design includes Plus Jakarta Sans and Lucide icons with licence notices in public and in both standalone exports.
 
 ## Play locally
 
@@ -22,7 +24,7 @@ npm run build
 npm run classroom
 ```
 
-Open [the classroom](http://127.0.0.1:34765/classroom) or [the solo lesson](http://127.0.0.1:34765/). Local classroom mode runs one in-memory PostgreSQL database with PGlite per Next server process. Rooms disappear on process exit. Leave AMPLIFY_BACKEND_URL unset for this mode. This explicit local demonstration uses browser-only teacher controls. Do not enable it on hosted deployments. The server listens on loopback so other phones cannot reach its QR links. Keep this mode local. For development with hot reload, use `GU_LOCAL_CLASS=1 npm run dev`.
+Open [the classroom](http://127.0.0.1:34765/classroom), [the homepage](http://127.0.0.1:34765/) or [the solo lesson](http://127.0.0.1:34765/#lab). Local classroom mode runs one in-memory PostgreSQL database with PGlite per Next server process. Rooms disappear on process exit. Leave AMPLIFY_BACKEND_URL unset for this mode. This explicit local demonstration uses browser-only teacher controls. Do not enable it on hosted deployments. The server listens on loopback so other phones cannot reach its QR links. Keep this mode local. For development with hot reload, use `GU_LOCAL_CLASS=1 npm run dev`.
 
 1. Choose **Create classroom**. Invite a learner with **Student tab** on the same device. For more learners use independent browser profiles. Tabs sharing a profile share one learner seat per classroom. The teacher has separate controls.
 2. Click **Join class** in the learner tab. In the teacher tab, choose a lab and open voting. Send a vote in each learner session. Keep the teacher's original browser and URL for rejoining.
@@ -34,7 +36,7 @@ Open [the classroom](http://127.0.0.1:34765/classroom) or [the solo lesson](http
 
 Open [the interactive town](http://127.0.0.1:34765/#navgaon) or open `out/Navgaon-3D.html` directly after building. The [teacher walkthrough](docs/navgaon.md) explains each experiment. Three.js renders an original miniature village. Use the illustrated 2D alternative on low-power devices. The same shared clock and three gravity presets drive both views. Stamps are browser-local. Dr Tara is a written bilingual guide with three prediction questions, with no external AI calls.
 
-The town opens from the guided lesson. Focus a place and use Enter lab to test competing explanations. Return via the 3D Navgaon link to see your progress. Refreshing a lab challenge preserves its preset. The map challenge and stamp count are independent of live classroom voting.
+The town opens from the homepage or guided lesson. Focus a place and use Enter lab to test competing explanations. Return via the 3D Navgaon link to see your progress. Refreshing a lab challenge preserves its preset. The map challenge and stamp count are independent of live classroom voting.
 
 ## Reality Check
 
