@@ -34,7 +34,7 @@ test('braking splits the predictions, the video lab returns to the lesson, and h
   await expect(page.locator('.townLink')).toBeVisible()
   await page.locator('.logo').click()
   await page.locator('.heroLinks a').first().click()
-  await expect(page.locator('.notebook .idea.a')).toBeVisible()
+  await expect(page.locator('.lawbook')).toBeVisible()
   await page.goBack()
   await expect(page.locator('.landing')).toBeVisible()
 })
@@ -58,7 +58,7 @@ test('English and Hindi fit small screens and the classroom retains the language
   await page.locator('.portal.room').click()
   await expect(page.locator('html')).toHaveAttribute('lang','hi')
   await expect(page.locator('.entryGrid')).toBeVisible()
-  await page.locator('.mast .topNav a').first().click()
+  await page.locator('.mast .topNav a[href="/#lab"]').click()
   await expect(page.locator('.townLink')).toBeVisible()
 })
 test('standalone HTML opens directly in the lab and needs no landing assets',async({page,context})=>{

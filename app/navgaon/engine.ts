@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {labs,type Lab} from '../../lib/labs'
+import type {World} from '../../lib/galat'
 import {buildVillage,stops,scenes} from './model'
 
-export type Controls={focus:Lab|null,gravity:number,time:number,angle:number,zoom:number,playing:boolean,snap:boolean}
+export type Controls={focus:Lab|null,gravity:number,time:number,angle:number,zoom:number,playing:boolean,snap:boolean,world?:World}
 export function mount(canvas:HTMLCanvasElement,settings:Controls,markers:HTMLElement[],onFailure:()=>void,onChoose:(k:Lab)=>void){
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
   if(!gl)throw new Error('WebGL unavailable')
@@ -43,6 +44,27 @@ export function mount(canvas:HTMLCanvasElement,settings:Controls,markers:HTMLEle
     if(!raf&&!disposed&&visible)raf=requestAnimationFrame(draw)
   }
   function invalidate(){dirty=true;schedule()}
+  function aim(at:T.Vector3,near:number,turn:number,rise:number,w:number,h:number){
+    const span=Math.max(26.9,18.7*w/h)/near
+    cam.left=-span/2;cam.right=span/2
+    cam.top=h*span/w/2;cam.bottom=-cam.top
+    cam.position.set(Math.sin(turn)*Math.cos(rise),Math.sin(rise),Math.cos(turn)*Math.cos(rise)).multiplyScalar(43).add(at)
+    cam.lookAt(at);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  }
+  /** One still of a landmark for the newspaper. The live view redraws before the next paint. */
+  function photo(world:World,lab:Lab|null,time:number,w=1000,h=440){
+    renderer.setPixelRatio(1);renderer.setSize(w,h,false)
+    aim(lab?new T.Vector3(...scenes[lab]):new T.Vector3(0,.65,0),lab?3.5:1,lab?.19:.38,.63,w,h)
+    animate(9.8,time,ambient,world)
+    renderer.render(scene,cam)
+    const print=document.createElement('canvas')
+    print.width=w;print.height=h
+    const ink=print.getContext('2d')
+    if(ink){ink.fillStyle='#f3dfb4';ink.fillRect(0,0,w,h);ink.drawImage(canvas,0,0,w,h)}
+    if(width&&height){renderer.setPixelRatio(Math.min(devicePixelRatio,1.8,1500/width));renderer.setSize(width,height,false)}
+    invalidate()
+    return ink?print.toDataURL('image/jpeg',.86):''
+  }
   function draw(now:number){
     raf=0
     if(!visible||disposed||!width||!height)return
@@ -57,18 +79,14 @@ export function mount(canvas:HTMLCanvasElement,settings:Controls,markers:HTMLEle
     origin.lerp(next,p)
     distance+=(nextDist-distance)*p
     angle+=(s.angle-angle)*p;elev+=(tilt-elev)*p
-    const span=Math.max(26.9,18.7*width/height)/distance
-    cam.left=-span/2;cam.right=span/2
-    cam.top=height*span/width/2;cam.bottom=-cam.top
-    cam.position.set(Math.sin(angle)*Math.cos(elev),Math.sin(elev),Math.cos(angle)*Math.cos(elev)).multiplyScalar(43).add(origin)
-    cam.lookAt(origin);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+    aim(origin,distance,angle,elev,width,height)
     if(s.playing&&!media.matches)ambient+=dt
-    animate(s.gravity,s.time,ambient)
+    animate(s.gravity,s.time,ambient,s.world)
     renderer.render(scene,cam)
     canvas.dataset.ready='yes'
     // Buttons are real focusable elements positioned at each world landmark.
     const occupied:{x:number,y:number,w:number}[]=[]
-    if(!s.focus)markers.forEach((el,i)=>{
+    if(!s.focus||s.world)markers.forEach((el,i)=>{
       projected.set(...stops[labs[i]]).project(cam)
       const half=el.offsetWidth/2+4
       const x=T.MathUtils.clamp((projected.x+1)*width/2,half,width-half)
@@ -118,7 +136,7 @@ export function mount(canvas:HTMLCanvasElement,settings:Controls,markers:HTMLEle
   canvas.addEventListener('pointercancel',up)
   invalidate()
   return {
-    invalidate,
+    invalidate,photo,
     reset(){tilt=.63;invalidate()},
     dispose(){
       disposed=true;cancelAnimationFrame(raf);resize.disconnect();io.disconnect()

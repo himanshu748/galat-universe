@@ -6,6 +6,8 @@ import {ArrowRight,ArrowUpRight,RotateCcw,Play,Pause,MapPin,MoveHorizontal,Orbit
 import Town from './Town'
 import {preset,readSetting,mapLink} from '../lib/navgaon'
 import Navgaon from './navgaon/Navgaon'
+import Galat from './galat/Galat'
+import {readWorld,type World} from '../lib/galat'
 import Offline from './Offline'
 import {worldSeed,type Lab} from '../lib/labs'
 import {duration,sample,type Trial} from '../lib/physics'
@@ -18,6 +20,7 @@ export type WelcomeProps={hi:boolean,language:(hi:boolean)=>void}
 export default function Universe({Welcome}:{Welcome?:React.ComponentType<WelcomeProps>}){
   const [landing,setLanding]=useState(!!Welcome)
   const [reality,showReality]=useState(false)
+  const [galat,setGalat]=useState<World|null>(null)
   const [town,setTown]=useState<ReturnType<typeof worldSeed>>(null)
   function go(s:{lab:Lab,setting:number}|null){
     stop()
@@ -43,11 +46,16 @@ export default function Universe({Welcome}:{Welcome?:React.ComponentType<Welcome
     setOnlineApp(location.protocol!=='file:'&&!document.documentElement.dataset.solo)
     try { setHi(localStorage.getItem('galat.lang')==='hi') } catch { /* Storage may be disabled for file URLs. */ }
     let previous:number|null=null
+    let inGalat=false
     const changed=()=>{
+      const odd=readWorld(location.hash)
+      setGalat(odd)
       setLanding(!!Welcome && !location.hash)
       const current=preset(location.hash)
       setMap(current);showReality(location.hash==='#reality');setTown(worldSeed(location.hash))
-      if(previous===null||current===null)window.scrollTo(0,0)
+      // Changing a law or a gravity preset keeps the reader's place on the page.
+      if((previous===null||current===null)&&!(inGalat&&odd))window.scrollTo(0,0)
+      inGalat=!!odd
       previous=current
     }
     changed()
@@ -112,7 +120,7 @@ export default function Universe({Welcome}:{Welcome?:React.ComponentType<Welcome
     others.forEach(el=>el.inert=true)
     return ()=>{document.removeEventListener('keydown',close);others.forEach(el=>el.inert=false)}
   },[expanded])
-  useEffect(()=>{expand(false)},[map,town,reality,landing])
+  useEffect(()=>{expand(false)},[map,town,reality,landing,galat])
   const ask=(rev:boolean)=><div className="choices">{(['a','b'] as Idea[]).map(k=>
     <button key={k} className={'idea '+k} aria-pressed={(rev?revision:choice)===k} onClick={()=>rev?setRevision(k):setChoice(k)}>
       <b>{k.toUpperCase()}</b><span>{ideas[k]}</span>
@@ -120,8 +128,8 @@ export default function Universe({Welcome}:{Welcome?:React.ComponentType<Welcome
   if(landing&&Welcome)return <Welcome hi={hi} language={pickLanguage}/>
   return <main>
     {typeof document!=='undefined'&&document.documentElement.dataset.solo&&<div className="soloBadge">{t('Offline edition · Solo labs','ऑफ़लाइन संस्करण · एकल प्रयोग')}</div>}
-    <Masthead hi={hi} language={pickLanguage} online={onlineApp} view={map!==null||town?'map':reality?'reality':'lab'} home={()=>{if(map!==null||town||reality)go(null);else window.scrollTo(0,0)}} openTown={openTown}/>
-    {map!==null?<Navgaon hi={hi} setting={map} go={go}/>:reality?<Suspense fallback={<p>{t('Loading lab…','प्रयोगशाला खुल रही है…')}</p>}><Reality hi={hi}/></Suspense>:town?<Town key={town.lab+town.setting} seed={town} hi={hi} go={go}/>:<>
+    <Masthead hi={hi} language={pickLanguage} online={onlineApp} view={galat?'galat':map!==null||town?'map':reality?'reality':'lab'} home={()=>{if(galat||map!==null||town||reality)go(null);else window.scrollTo(0,0)}} openTown={openTown}/>
+    {galat?<Galat hi={hi} world={galat} online={onlineApp}/>:map!==null?<Navgaon hi={hi} setting={map} go={go}/>:reality?<Suspense fallback={<p>{t('Loading lab…','प्रयोगशाला खुल रही है…')}</p>}><Reality hi={hi}/></Suspense>:town?<Town key={town.lab+town.setting} seed={town} hi={hi} go={go}/>:<>
     <section className="intro lead">
       <div className="eyebrow"><Orbit size={17}/>{t('Experiment 01','प्रयोग 01')} <em>/</em> {t('Motion','गति')}</div>
       <h1>{t('Two theories. ','दो अनुमान। ')}<span>{t('One catch.','एक नतीजा।')}<svg viewBox="0 0 260 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 13Q115 -9 257 8Q263 11 254 11Q140 4 6 16Z" fill="currentColor"/></svg></span></h1>

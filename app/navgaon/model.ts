@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {townMotion} from '../../lib/townMotion'
 import {type Lab} from '../../lib/labs'
+import {worldMotion,type World} from '../../lib/galat'
 
 type V=[number,number,number]
 export const stops:Record<Lab,V>={cart:[-4.6,4.14,1.2],drop:[-1.1,4.75,-4.6],glide:[6.1,2,1.4]}
@@ -311,13 +312,93 @@ export function buildVillage(scene:T.Scene){
   const face=prop(kite,cube,0xd32b4c,0,0,0,.88,.88,.042);face.rotation.z=pi/4
   const patch=prop(kite,cube,gold,0,-.24,.035,.42,.42,.04);patch.rotation.z=pi/4
   for(let i=0;i<6;i++)prop(kite,cube,i%2?teal:gold,.15*Math.sin(i),-.64-.2*i,0,.18,.19,.035).rotation.z=Math.sin(i)*.53
+  // In a galat universe the blue ghosts keep obeying our laws beside the odd ones.
+  const ghost=(r:number)=>{
+    const m=prop(scene,round,0x2a6df4,0,0,0,r,r,r)
+    m.material.transparent=true;m.material.opacity=.62;m.visible=false
+    return m
+  }
+  const ghostBall=ghost(.27),ghostTwo=ghost(.3),ghostPuck=ghost(.26)
+  ghostPuck.scale.y=.13
+  // The front page comes true: an elephant for heavy, a boy for carry, the Moon for fade.
+  const elephant=new T.Group(),boy=new T.Group(),moon=new T.Group()
+  scene.add(elephant,boy,moon)
+  const hide=0x8b95a1,dark=0x707a87
+  prop(elephant,round,hide,0,.74,0,.62,.5,.46)
+  prop(elephant,round,hide,.62,.98,0,.35,.36,.33)
+  for(const s of [-1,1]){
+    prop(elephant,round,dark,.5,1,s*.34,.1,.33,.25).rotation.y=s*.5
+    prop(elephant,cone,ivory,.9,.72,s*.13,.04,.24,.04).rotation.z=-2.2
+    prop(elephant,orb,ink,.9,1.08,s*.17,.035,.045,.035)
+    for(const x of [-.34,.32])prop(elephant,tube,dark,x,.24,s*.22,.13,.48,.13)
+  }
+  for(let i=0;i<5;i++)prop(elephant,orb,hide,.95+.05*Math.sin(i),.84-i*.13,0,.11-i*.012,.1,.11-i*.012)
+  prop(elephant,tube,dark,-.66,.66,0,.025,.4,.025).rotation.z=-.3
+  prop(elephant,cube,tile,-.02,1.17,0,.56,.09,.62)
+  elephant.rotation.y=-1.25
+  const dust=Array.from({length:12},()=>prop(scene,orb,0xffe6b4,0,0,0,.1,.1,.1))
+  prop(boy,tube,0x2b6cb0,0,.42,0,.13,.4,.1)
+  prop(boy,round,0xb87a50,0,.76,0,.14,.15,.14)
+  prop(boy,round,ink,0,.83,-.02,.145,.1,.14)
+  for(const s of [-1,1]){
+    prop(boy,tube,ivory,s*.065,.12,0,.05,.26,.05)
+    prop(boy,tube,0xb87a50,s*.2,.62,0,.035,.36,.035).rotation.z=s*-.7
+  }
+  prop(moon,round,0xfff3cf,0,0,0,.52,.52,.52)
+  for(const [x,y,s] of [[-.16,.2,.12],[.18,-.05,.16],[-.1,-.22,.09]])prop(moon,orb,0xe2cf9f,x,y,.44,s,s,.06)
+  const ease=(a:number,b:number,t:number)=>Math.max(0,Math.min(1,(t-a)/(b-a)))
+  function headline(w:World,t:number){
+    elephant.visible=w.heavy;boy.visible=w.carry;moon.visible=w.fade
+    // 4,000 kg covers 4.9 m in 16 ms, so the fall is over between two frames.
+    const landed=t>.42,settle=ease(.42,.62,t)
+    elephant.position.set(.62,landed?.08:3.24,landed?-3.05:-5.1)
+    elephant.scale.set(landed?1.22-.22*settle:1,landed?.62+.38*settle:1,landed?1.22-.22*settle:1)
+    dust.forEach((d,i)=>{
+      const a=i*pi/6,out=.55+1.25*ease(.42,1.15,t)
+      d.visible=w.heavy&&landed&&t<1.15
+      d.position.set(.62+Math.cos(a)*out,.2+.32*Math.sin(pi*ease(.42,1.15,t)),-3.05+Math.sin(a)*out*.8)
+      d.scale.setScalar(.16*(1-ease(.6,1.15,t))+.02)
+    })
+    // Off the ground for half a second, and the village leaves without him.
+    const hop=ease(.35,.85,t)
+    boy.position.set(-1.9-13*hop,.12+4*hop*(1-hop)*.9,4.25)
+    boy.rotation.z=hop*1.1
+    const drift=ease(0,1,t),drop=ease(1,2,t)
+    moon.position.set(3.6+3*(2*drift-drift*drift),2.7-2.05*drop*drop,-.35)
+    moon.rotation.y=.35
+  }
+  function odd(w:World,time:number){
+    const m=worldMotion(w,time)
+    trolley.position.set(-6.19+m.cart*1.43,.55,3.06)
+    ball.position.set(-6.19+m.ball.odd*1.43,(w.carry&&m.t>=1?.62:.91)+m.height*1.43,3.06)
+    ghostBall.position.set(-6.19+m.ball.real*1.43,.91+m.height*1.43,3.06)
+    postOne.position.y=.4+m.one.odd*.64
+    postTwo.position.y=.4+m.two.odd*.64
+    ghostTwo.position.set(-.52,.4+m.two.real*.64,-3.25)
+    disc.position.x=3.85+m.puck.odd
+    ghostPuck.position.set(3.85+m.puck.real,.23,1.72)
+    headline(w,m.t)
+    ghostBall.visible=w.carry;ghostTwo.visible=w.heavy;ghostPuck.visible=w.fade
+  }
+  elephant.visible=boy.visible=moon.visible=false
+  dust.forEach(d=>{d.visible=false})
   let lastG=-1
-  return (g:number,time:number,ambient:number)=>{
+  let still=0
+  return (g:number,time:number,ambient:number,world?:World)=>{
     const model=townMotion(g,time)
-    trolley.position.set(-6.19+model.cart.cart*1.43,.55,3.06)
-    ball.position.set(-6.19+model.cart.a*1.43,.91+model.cart.height*1.43,3.06)
-    postOne.position.y=postTwo.position.y=.4+model.balls.b*.64
-    disc.position.x=3.85+model.puck.a
+    // Nothing keeps drifting where motion fades. The kite and clouds hang still.
+    if(!world?.fade)still=ambient
+    ambient=world?.fade?still:ambient
+    const size=world?1.42:1
+    ball.scale.setScalar(.21*size);postTwo.scale.setScalar(.2*(world?1.6:1));disc.scale.set(.195*size,.18,.195*size)
+    disc.material.color.setHex(world?0xef5217:ink)
+    if(world)odd(world,time)
+    else{
+      trolley.position.set(-6.19+model.cart.cart*1.43,.55,3.06)
+      ball.position.set(-6.19+model.cart.a*1.43,.91+model.cart.height*1.43,3.06)
+      postOne.position.y=postTwo.position.y=.4+model.balls.b*.64
+      disc.position.x=3.85+model.puck.a
+    }
     if(lastG!==g){
       lastG=g
       beads.forEach((dot,i)=>{

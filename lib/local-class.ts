@@ -11,6 +11,7 @@ export async function makeLocalClass(){
   await db.exec('set role service_role')
   return db
 }
+export type Tally={law:string,kept:number,changed:number}
 type GlobalDB=typeof globalThis & {guLocalDB?:Promise<PGlite>}
 async function localDb(){
   const store=globalThis as GlobalDB
@@ -23,6 +24,12 @@ async function localDb(){
 export async function localClass(args:(number|string|null)[]){
   const db=await localDb()
   const res=await db.query<{reply:Record<string,unknown>}>('select public.gu_dispatch($1,$2,$3,$4,$5,$6) as reply',args)
+  return {data:res.rows[0].reply,error:null}
+}
+export async function localAtlas(vote:[string,boolean]|null){
+  const db=await localDb()
+  const res=vote?await db.query<{reply:Tally[]}>('select public.gu_atlas_add($1,$2) as reply',vote)
+    :await db.query<{reply:Tally[]}>('select public.gu_atlas_read() as reply')
   return {data:res.rows[0].reply,error:null}
 }
 export async function localSweep(){

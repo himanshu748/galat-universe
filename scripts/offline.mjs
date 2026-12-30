@@ -2,7 +2,9 @@ import {createHash} from 'node:crypto'
 import {build} from 'esbuild'
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
 const embed=(name,type)=>'data:'+type+';base64,'+readFileSync('public/'+name).toString('base64')
-const css = readFileSync('app/globals.css','utf8')
+const face="@font-face{font-family:Fraunces;src:url('/fraunces.woff2') format('woff2');font-weight:600;font-style:italic;font-display:swap}"
+const css = (readFileSync('app/globals.css','utf8')+face+readFileSync('app/galat/galat.css','utf8'))
+  .replaceAll('/fraunces.woff2',embed('fraunces.woff2','font/woff2'))
   .replaceAll('/station.webp',embed('station.webp','image/webp'))
   .replaceAll('/jakarta.woff2',embed('jakarta.woff2','font/woff2'))
 const result=await build({

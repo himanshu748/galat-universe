@@ -167,3 +167,17 @@
  .place strong svg,.portal h3 svg{display:none}
  .introCopy h1{font-size:11.5vw}
 }
+.clippings{width:var(--content);margin:auto;padding:clamp(22px,2.6vw,42px) 0 1%}
+.clippings h2{text-align:center;margin:0 auto .8em}
+.clippings>div{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.8vw,28px)}
+.landing .clippings a{display:flex;flex-direction:column;background:#f7f0dd;color:#1d2430;padding:clamp(18px,1.9vw,30px);box-shadow:0 2px 0 #e3d9bf,0 10px 22px #3b2c101c;transition:transform .22s ease,box-shadow .22s ease}
+.clippings a:first-child{transform:rotate(-1.1deg)}
+.clippings a:last-child{transform:rotate(1deg)}
+.landing .clippings a:is(:hover,:focus-visible){transform:translateY(-5px);box-shadow:0 2px 0 #e3d9bf,0 18px 30px #3b2c102e}
+.clippings span{font:italic 600 21px/1.2 Fraunces,Georgia,serif;border-bottom:2px solid #1d2430;padding-bottom:9px}
+:lang(hi) .clippings span{font:800 19px/1.4 Jakarta,"Kohinoor Devanagari",sans-serif}
+.clippings strong{font-size:clamp(24px,2.35vw,36px);line-height:1.08;letter-spacing:-.045em;font-weight:800;margin:16px 0 22px;text-wrap:balance}
+:lang(hi) .clippings strong{letter-spacing:0;line-height:1.3}
+.clippings em{font-style:normal;font-weight:650;font-size:15px;line-height:1.4;margin-top:auto;color:#a83209}
+.clippings em svg{width:1.1em;height:1.1em;vertical-align:-.2em;stroke-width:2.6}
+@media(max-width:760px){.clippings>div{grid-template-columns:1fr}.landing .clippings a{transform:none}}

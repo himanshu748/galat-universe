@@ -22,6 +22,7 @@ The browser suites start their own servers on 34761, 34768 and 34769. The teache
 ## Where to work
 
 - `app/Landing.tsx` and `app/landing.css` implement the web homepage. `app/Universe.tsx` routes the guided lab, 3D village and Reality Check by hash. Preserve English and Hindi, reduced motion, and the standalone editions in `scripts/offline.mjs`.
+- `app/galat/` is the wrong-answer universe. Laws, newspaper numbers and the sentence matcher are in `lib/galat.ts`; the bilingual stories and the saved picture are in `app/galat/stories.ts`. `app/navgaon/model.ts` draws the consequences when `Controls.world` is set.
 - The physics models live under `lib/`. `app/navgaon/` owns the village and the game branch adds `app/quest/`. Check motion and replay with the same model inputs.
 - `app/classroom/` and `app/api/` own live rooms and teacher sessions. Read `docs/operations.md` before changing auth or expiry. Add a new migration for schema changes. Existing migrations are applied. Keep secrets, join links and teacher URLs out of commits and logs.
 - `docs/preview.md` covers the real cross-device rehearsal. Live email delivery and physical phone testing are separate from the automated checks.

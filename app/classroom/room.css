@@ -110,3 +110,9 @@ a.logo{color:var(--ink);text-decoration:none}
 .authNotice{background:#fff2da;color:#79401d;padding:12px 15px;font-size:14px;border-radius:12px}
 body:has(.authDialog[open]){overflow:hidden}
 @media(max-width:420px){.authLinks{gap:2px}.authLinks .textBtn{font-size:13px}}
+.rehearse{display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff1cc;border:1px solid #e2c58a;border-radius:20px;padding:22px 26px;margin-bottom:20px}
+.rehearse h2{margin:0 0 6px;font-size:24px}
+.entry .rehearse .primary{width:auto;flex:none;margin:0}
+.practiceNote{display:flex;gap:9px;align-items:center;background:#e4f0f4;border-radius:12px;padding:10px 16px;margin:14px 0 0;font-size:14px;color:#26455a}
+.practiceNote svg{flex:none}
+@media(max-width:700px){.rehearse{display:block;padding:18px}.entry .rehearse .primary{width:100%;margin-top:14px}}

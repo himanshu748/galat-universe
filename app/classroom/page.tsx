@@ -11,10 +11,10 @@ import './room.css'
 
 type Vote='a'|'b'
 type Stage='lobby'|'vote'|'reveal'|'test'|'revote'|'results'
-type State={room:string,host:boolean,account:boolean,lab:Lab,trial:Mode,stage:Stage,revision:number,round:number,seats:number,
+type State={room:string,host:boolean,account:boolean,practice?:boolean,lab:Lab,trial:Mode,stage:Stage,revision:number,round:number,seats:number,
   received:number,expires:string,first:Vote|null,second:Vote|null,before:number[]|null,after:number[]|null,switched:number|null}
-type Target={room:string,teacher:boolean}
-const valid=/^#(host|join)=([\w-]{32})$/
+type Target={room:string,teacher:boolean,practice?:boolean}
+const valid=/^#(host|join|practice)=([\w-]{32})$/
 const key='gu-last-host'
 
 export default function Classroom(){
@@ -46,6 +46,7 @@ export default function Classroom(){
     offline:t('Classroom unavailable. Check your connection and retry.','कक्षा से संपर्क नहीं हुआ। कनेक्शन जाँचकर फिर कोशिश करें।'),
     denied:t('This browser has no session for that role. Use the original browser or a student link.','मूल ब्राउज़र या विद्यार्थी लिंक इस्तेमाल करें।'),
     ended:t('This room has closed or expired.','कक्षा बंद हो गई या समय समाप्त हुआ।'),
+    busy:t('All practice rooms are in use. Try again in a few minutes.','सभी अभ्यास कक्षाएँ व्यस्त हैं। कुछ मिनट बाद कोशिश करें।'),
     full:t('Room limit reached.','कक्षा की सीमा पूरी हुई।'),
     locked:t('Voting is locked. Try joining when the teacher starts another round.','मतदान बंद है। अगले दौर में जुड़ें।'),
     stale:t('The room moved on. Refreshing…','कक्षा आगे बढ़ गई। अपडेट हो रहा है…'),
@@ -56,7 +57,7 @@ export default function Classroom(){
     try{language(localStorage.getItem('galat.lang')==='hi');remember(sessionStorage.getItem(key)||'')}catch{}
     setBase(location.origin+'/classroom')
     const m=location.hash.match(valid)
-    if(m)setTarget({teacher:m[1]==='host',room:m[2]})
+    if(m)setTarget({teacher:m[1]!=='join',practice:m[1]==='practice',room:m[2]})
     else if(location.hash)setError('invalid')
     const reload=()=>location.reload()
     window.addEventListener('hashchange',reload)
@@ -69,7 +70,7 @@ export default function Classroom(){
     if(room?.host||target?.teacher)try{sessionStorage.removeItem(key)}catch{}
     history.replaceState(null,'','/classroom')
   }
-  async function send(op:string,val='',silent=false){
+  async function send(op:string,val='',silent=false,practice=target?.practice){
     if(waiting.current)return
     if(!silent){waiting.current=true;setBusy(true)}
     ongoing.current?.abort()
@@ -78,16 +79,16 @@ export default function Classroom(){
     const timer=setTimeout(()=>c.abort(),12000)
     try{
       const response=await fetch('/api/classroom',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({...target,op,val,ver:room?.revision}),signal:c.signal})
+        body:JSON.stringify({...target,op,val,ver:room?.revision,practice}),signal:c.signal})
       const data=await response.json()
       if(clean.current||ongoing.current!==c)return
       if(data.closed||data.error==='ended'){stop();return}
       if(!response.ok){if(data.error==='login'||data.error==='denied')setRoom(undefined);setError(data.error||'offline');retry.current++;return}
       retry.current=0;setError('')
       if(op==='create'){
-        history.replaceState(null,'','#host='+data.room)
-        try{sessionStorage.setItem(key,data.room)}catch{}
-        setTarget({room:data.room,teacher:true})
+        history.replaceState(null,'',(practice?'#practice=':'#host=')+data.room)
+        if(!practice)try{sessionStorage.setItem(key,data.room)}catch{}
+        setTarget({room:data.room,teacher:true,practice})
       }
       setRoom(old=>{
         if(!old||old.revision!==data.revision||old.received!==data.received||old.seats!==data.seats||old.first!==data.first||old.second!==data.second)return data
@@ -139,15 +140,22 @@ export default function Classroom(){
           {!target.teacher&&<p>{t('No name required. Use the same browser to rejoin.','नाम की ज़रूरत नहीं। फिर जुड़ने के लिए यही ब्राउज़र रखें।')}</p>}
           {!target.teacher&&btn(t('Join class','कक्षा में जुड़ें'),'join')}
         </section>:
+      <>
+      <section className="rehearse">
+        <div><h2>{t('See it work in one minute','एक मिनट में चलाकर देखें')}</h2>
+          <p>{t('Run a practice class with 11 simulated learners. No account. Join from your phone and vote along.','11 नकली विद्यार्थियों के साथ अभ्यास कक्षा चलाएँ। खाता नहीं चाहिए। अपने फ़ोन से जुड़कर वोट भी दें।')}</p></div>
+        <button className="primary" data-op="practice" disabled={busy} onClick={()=>send('create','',false,true)}>{t('Start a practice class','अभ्यास कक्षा शुरू करें')} <ArrowRight size={19}/></button>
+      </section>
       <div className="entryGrid">
         <Teacher hi={hi} previous={previous} create={btn(busy?t('Opening…','खुल रहा है…'):t('Create classroom','कक्षा बनाएँ'),'create')}/>
         <section className="notebook"><div className="eyebrow"><ScanQrCode/>{t('Learner','विद्यार्थी')}</div><h2>{t('Join a class','कक्षा से जुड़ें')}</h2>
           <p>{t('Scan the teacher’s QR code or paste the invitation here.','शिक्षक का QR कोड स्कैन करें या लिंक यहाँ डालें।')}</p>
           <form onSubmit={e=>{e.preventDefault();enter()}}><input aria-label={t('Invitation','निमंत्रण')} placeholder={t('Paste invitation link','लिंक डालें')} value={address} onChange={e=>write(e.target.value)}/><button className="primary" disabled={!address}>{t('Continue','आगे बढ़ें')} <ArrowRight size={19}/></button></form>
         </section>
-      </div>}
+      </div></>}
     </section>:<>
       {host&&<div className="hostBar"><a href="/classroom">← {t('My classrooms','मेरी कक्षाएँ')}</a>{room.account&&<Logout hi={hi}/>}</div>}
+      {room.practice&&<p className="practiceNote" role="note"><UsersRound size={16}/>{t('Practice class. 11 of these learners are simulated and vote by a fixed script.','अभ्यास कक्षा। इनमें 11 विद्यार्थी नकली हैं और तय तरीके से वोट देते हैं।')}</p>}
       <div className="roomHead"><div><div className="eyebrow">{host?t('TEACHER','शिक्षक'):t('LEARNER','विद्यार्थी')}   /   {t('ROUND','दौर')} {room.round}   /   {labels[stage]}</div><h1>{info.title}</h1></div>
         <div className="count" role="status"><b>{room.seats}</b> {t('joined','जुड़े')}{voting&&<> · <b>{room.received}</b> {t('voted','मत')}</>}</div></div>
       <div className="workspace">

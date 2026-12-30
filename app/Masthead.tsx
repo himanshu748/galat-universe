@@ -1,5 +1,5 @@
-import {Box,FlaskConical,ScanLine,UsersRound} from 'lucide-react'
-type View='home'|'lab'|'map'|'reality'|'class'
+import {Sparkles,Box,FlaskConical,ScanLine,UsersRound} from 'lucide-react'
+type View='home'|'lab'|'map'|'reality'|'class'|'galat'
 export default function Masthead({hi,language,view,online,openTown,home}:{
   hi:boolean,language:(on:boolean)=>void,view:View,online:boolean,openTown?:()=>void,home?:()=>void
 }){
@@ -15,6 +15,7 @@ export default function Masthead({hi,language,view,online,openTown,home}:{
       </svg>Galat Universe
     </a>
     <nav className="topNav" aria-label={t('Main','मुख्य')}>
+      <a href={view==='class'?'/#galat':'#galat'} aria-current={active('galat')}><Sparkles/>{t('My universe','मेरा यूनिवर्स')}</a>
       {home?<button aria-current={active('lab')} onClick={home}><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</button>:<a href="/#lab"><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</a>}
       <div className="homeLinks">
         {openTown?<button className="villageEntry" aria-current={active('map')} onClick={openTown}><Box/>{t('3D Navgaon','3D नवगाँव')}</button>:<a href="/#navgaon"><Box/>{t('3D Navgaon','3D नवगाँव')}</a>}

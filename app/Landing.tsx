@@ -6,6 +6,8 @@ import Scene from './Scene'
 import type {WelcomeProps} from './Universe'
 import {lesson, type Lab} from '../lib/labs'
 import {mapLink, readSetting, stamps} from '../lib/navgaon'
+import {beliefs, ours, worldLink} from '../lib/galat'
+import {idea, paperName} from './galat/stories'
 
 function QuickTest({hi}:{hi:boolean}){
   const t=(en:string,hn:string)=>hi?hn:en
@@ -71,9 +73,9 @@ export default function Landing({hi,language}:WelcomeProps){
         <div className="introCopy">
           <div className="openingTag"><Orbit/>{t('Interactive physics playground','खेल-खेल में भौतिकी')}</div>
           <h1>{t('What if your','अगर आपका')}<br/><em>{t('wrong answer','ग़लत जवाब')}</em><br/>{t('were right?','सही होता?')}<svg viewBox="0 0 48 50" aria-hidden="true"><path d="M6 24 14 4M17 32 39 16M21 43 41 42"/></svg></h1>
-          <p>{t('Welcome to Navgaon, where your ideas become the laws of physics. Test them with a moving cart, a falling ball and a sliding puck.','नवगाँव में आपका स्वागत है। यहाँ आपके विचार भौतिकी के नियम बनते हैं। प्रयोग करके देखिए कौन से नियम सही हैं।')}</p>
+          <p>{t('Tell Navgaon what you believe. The village will obey your physics, and the morning paper will report the damage.','नवगाँव को बताइए आप क्या मानते हैं। गाँव आपके नियमों से चलेगा और सुबह का अख़बार नुक़सान की ख़बर छापेगा।')}</p>
           <div className="heroLinks">
-            <a href="#lab">{t('Start experimenting','प्रयोग शुरू करें')} <ArrowRight/></a>
+            <a href="#galat">{t('Make it the law','इसे नियम बनाएँ')} <ArrowRight/></a>
             <a href={mapLink(gravity)}><Box/>{t('Explore in 3D','3D में घूमें')}</a>
           </div>
         </div>
@@ -85,6 +87,14 @@ export default function Landing({hi,language}:WelcomeProps){
           </a>)}
         </nav>
       </div>
+    </section>
+    <section className="clippings">
+      <h2>{t('Pick a wrong answer. Read the news.','ग़लत जवाब चुनें। ख़बर पढ़ें।')}</h2>
+      <div>{beliefs.map(b=><a key={b} href={worldLink({...ours,[b]:true})}>
+        <span>{paperName(hi)}</span>
+        <strong>{idea(b,hi).hook}</strong>
+        <em>{t('If','अगर')} “{idea(b,hi).name}” <ArrowRight/></em>
+      </a>)}</div>
     </section>
     <section className="portals">
       <h2>{t('Choose your adventure','अपना सफ़र चुनें')}</h2>

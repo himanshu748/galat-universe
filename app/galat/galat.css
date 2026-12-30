@@ -1,0 +1,68 @@
+.galat{padding-top:clamp(18px,3vh,34px)}
+.galatTitle{margin-bottom:24px;max-width:860px}
+.galatTitle p{font-size:clamp(15px,1.25vw,18px)}
+.galatSky{transition:filter .5s}
+.modelView.galatSky[data-odd="1"]{background:radial-gradient(ellipse at 51% 79%,#a3846e88,transparent 57%),linear-gradient(175deg,#f7ac7b,#ffe0aa 55%,#fff2d8)}
+.modelView.galatSky[data-odd="2"]{background:radial-gradient(ellipse at 51% 79%,#645a9777,transparent 55%),linear-gradient(160deg,#96a7dd,#d8c9ea 55%,#ffd4ab)}
+.modelView.galatSky[data-odd="3"]{background:radial-gradient(ellipse at 51% 79%,#4a2f5f88,transparent 55%),linear-gradient(170deg,#5c4a92,#c97fa6 52%,#ffbe8a)}
+.galatFlat{position:absolute;inset:0;width:100%;height:100%;padding:24px}
+.oddDot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--action)}
+.galatKey{position:absolute;left:14px;bottom:14px;display:flex;gap:14px;background:#fffffff0;border-radius:22px;padding:7px 14px;font-size:13px;font-weight:700}
+.galatKey span,.galatRead span{display:flex;align-items:center;gap:7px}
+.galatWide{position:absolute;left:14px;top:14px;background:#fffffff0;border-radius:22px;padding:8px 14px;font-size:13px}
+.galatRead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.lawbook h2{margin-top:0}
+.lawbook form{display:flex;border:1.5px solid #c9cfd6;border-radius:14px;overflow:hidden;background:white}
+.lawbook form:focus-within{outline:3px solid #1f67e6;outline-offset:2px}
+.lawbook input{border:0;outline:0;background:transparent;padding:14px;font-size:16px;cursor:text}
+.lawbook form button{width:52px;border-radius:0;background:var(--ink);color:white;display:grid;place-items:center;flex:none}
+.lawbook form button:disabled{background:#e9ebee;color:#67717c;opacity:1}
+.heard{font-size:14px;margin:12px 2px 14px;min-height:2.9em}
+.laws{display:grid;gap:10px}
+.laws button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1.5px solid #d9dce0;border-radius:15px;padding:12px 14px;font-size:15px;line-height:1.35;min-height:64px}
+.laws small{font-size:12.5px;font-weight:550;margin-top:3px}
+.laws i{flex:none;width:44px;height:26px;border-radius:20px;background:#cfd4da;position:relative;transition:background .2s}
+.laws i:after{content:"";position:absolute;inset:3px auto 3px 3px;width:20px;border-radius:50%;background:white;transition:transform .2s;box-shadow:0 1px 3px #1b253544}
+.laws [aria-checked=true]{border-color:var(--action);background:#fff7ef;box-shadow:inset 0 0 0 1px var(--action)}
+.laws [aria-checked=true] i{background:var(--action)}
+.laws [aria-checked=true] i:after{transform:translateX(18px)}
+.laws button:hover{border-color:#6d7887}
+.lawbook .primary,.verdict .primary{display:flex;align-items:center;text-decoration:none}
+.lawbook .primary{margin-top:18px;border-radius:12px}
+.paper{margin:44px auto 0;max-width:960px;background:#f7f0dd;color:#1d2430;padding:clamp(20px,4vw,52px);box-shadow:0 2px 0 #e3d9bf,0 18px 40px #3b2c1026;scroll-margin-top:16px}
+@media(prefers-reduced-motion:no-preference){.paper{animation:press .55s cubic-bezier(.2,.9,.3,1.1)}@keyframes press{from{opacity:.2;transform:translateY(26px) rotate(-1.6deg)}}}
+.paper header{display:block;text-align:center;border-bottom:2px solid #1d2430}
+.paper header strong{display:block;font:italic 600 clamp(31px,8vw,82px)/1.08 Fraunces,Georgia,serif;letter-spacing:-.03em;padding-bottom:.14em}
+:lang(hi) .paper header strong{font:800 clamp(36px,6vw,70px)/1.35 Jakarta,"Kohinoor Devanagari",sans-serif;letter-spacing:0}
+.paper header span{display:block;border-top:4px solid #1d2430;padding:8px 0;font-size:14px;font-weight:650;white-space:pre-wrap}
+.paper p{color:#39414d}
+.leadStory{padding:clamp(18px,3vw,30px) 0}
+.leadStory h2{font-size:clamp(33px,6.1vw,70px);line-height:1.03;letter-spacing:-.05em;margin:0 0 16px}
+:lang(hi) .leadStory h2{line-height:1.25;letter-spacing:0;font-size:clamp(30px,5vw,56px)}
+.leadStory img{display:block;width:100%;height:auto;margin:0 0 18px;filter:sepia(.45) contrast(1.05);border:1px solid #1d243033}
+.leadStory p{font-size:clamp(16px,1.6vw,20px);max-width:46em}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 28px}
+.columns article{border-top:2px solid #1d2430;padding:14px 0 10px}
+.columns h3,.trial h3{font-size:21px;line-height:1.2;letter-spacing:-.025em;margin:0 0 8px;text-wrap:balance}
+:lang(hi) .columns h3,:lang(hi) .trial h3{letter-spacing:0;line-height:1.4}
+.columns p{font-size:15px}
+.paperTools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:22px 0 4px}
+.paperTools button,.verdict button:not(.primary){display:flex;align-items:center;gap:8px;border:1.4px solid #26344466;background:white;border-radius:30px;padding:11px 18px;font-size:14px;min-height:46px}
+.paperTools button:hover,.verdict button:not(.primary):hover{border-color:var(--ink)}
+.paperTools svg{width:17px;height:17px}
+.paperTools span{font-size:14px;flex-basis:100%;text-align:center;min-height:1.5em}
+.galat .modelNote{text-align:center;margin:0}
+.trial{margin:44px auto 0;max-width:1080px}
+.trial>h2{text-align:center;font-size:clamp(28px,3vw,40px)}
+.trial article{border:1px solid var(--line);border-radius:23px;background:white;padding:clamp(18px,2.6vw,32px);margin-top:20px;box-shadow:var(--shadow)}
+.trial h3{font-size:25px}
+.case{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:18px 0 22px}
+.case b{display:flex;gap:8px;align-items:center;margin-bottom:6px;line-height:1.35}
+.case svg{width:19px;height:19px;color:var(--action);flex:none}
+.case p{font-size:15px}
+.verdict{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.verdict>span{font-weight:750}
+.verdict .primary{width:auto;border-radius:30px;min-height:46px;padding:10px 20px;font-size:15px}
+.verdict p strong{color:var(--ink)}
+.verdict a{margin-left:auto;font-weight:700;font-size:15px}
+@media(max-width:860px){.case{grid-template-columns:1fr;gap:16px}.verdict a{margin-left:0}.verdict .primary,.verdict button:not(.primary){flex:1 1 100%;justify-content:center}.paper{margin-top:28px}.heard{min-height:0}}
