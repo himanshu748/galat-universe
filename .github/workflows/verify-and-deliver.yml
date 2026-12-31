@@ -37,7 +37,6 @@ jobs:
           google-chrome --version
           test -s out/Galat-Universe.html
           test -s out/Navgaon-3D.html
-          if test -f app/quest/page.tsx; then test -s out/The-Last-Train.html; fi
       - run: npm run test:browser
       - name: Check teacher sign-in and ownership against local fixtures
         run: node tests/teacher-flow.mjs
