@@ -8,7 +8,7 @@
 
 ## Why it exists
 
-Physics lessons usually mark a wrong idea with a cross and move on. The idea stays. In [a study of 600 engineering students](https://arxiv.org/abs/2106.02251), the most common wrong ideas about motion were the same for people taking a course for the first time and the third.
+Physics lessons usually mark a wrong idea with a cross and move on. The idea stays. [One study](https://arxiv.org/abs/2106.02251) of 600 engineering students in Chile found no relevant difference between the most common wrong ideas of people taking a course for the first time and people on their third or later attempt.
 
 Galat Universe takes the wrong idea seriously instead. If heavier things really fell faster, a 4,000 kg elephant stepping off a school roof would break the sound barrier. Living in that world for a minute shows a learner where the idea breaks, which a red cross never does.
 
