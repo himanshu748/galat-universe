@@ -86,3 +86,53 @@ test('standalone HTML opens directly in the lab and needs no landing assets',asy
   await expect(page.locator('.landing')).toHaveCount(0)
   await expect(page.locator('.townLink')).toBeVisible()
 })
+
+test('a first tap works before scripts arrive and survives hydration',async({browser})=>{
+  const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true})
+  await page.addInitScript(()=>localStorage.setItem('galat.lang','hi'))
+  let release!:()=>void
+  const gate=new Promise<void>(resolve=>{release=resolve})
+  const errors:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route('**/*',async route=>{
+    if(route.request().resourceType()==='script')await gate
+    await route.continue()
+  })
+  const menu=page.locator('.menuButton')
+  const nav=page.locator('.topNav')
+  try{
+    await page.goto(base,{waitUntil:'commit'})
+    await menu.tap()
+    await expect(nav).toBeVisible()
+    await expect(nav.locator('.villageEntry')).toHaveAttribute('href',/^#navgaon/)
+    release()
+    await expect(page.locator('html')).toHaveAttribute('lang','hi')
+    await expect(nav).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(nav).toBeHidden()
+    await expect(menu).toBeFocused()
+    await menu.tap()
+    await page.locator('.languages [lang=en]').tap()
+    await expect(nav).toBeHidden()
+    await menu.tap()
+    await nav.locator('a[href="#galat"]').tap()
+    await expect(page.locator('.lawbook')).toBeVisible()
+    await expect(nav).toBeHidden()
+    expect(errors).toEqual([])
+  }finally{release();await page.close()}
+})
+
+test('phones load one small village and defer lower artwork until scrolling',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  const images:string[]=[]
+  page.on('request',req=>{
+    const path=new URL(req.url()).pathname
+    if(path.endsWith('.webp'))images.push(path)
+  })
+  await page.goto(base)
+  expect(images).toEqual(['/village-840.webp'])
+  await page.locator('.portals').scrollIntoViewIfNeeded()
+  await expect.poll(()=>images).toContain('/portals.webp')
+  await page.locator('.quickScene').scrollIntoViewIfNeeded()
+  await expect.poll(()=>images).toContain('/station.webp')
+})

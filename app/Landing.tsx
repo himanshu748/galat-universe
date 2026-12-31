@@ -9,8 +9,27 @@ import {mapLink, readSetting, stamps} from '../lib/navgaon'
 import {beliefs, ours, spoken, worldLink, type World} from '../lib/galat'
 import {idea, paperName} from './galat/stories'
 
+// Keep offscreen CSS backgrounds out of the first download, without moving the layout.
+function useNearbyArt(){
+  const section=useRef<HTMLElement>(null)
+  const [ready,setReady]=useState(false)
+  useEffect(()=>{
+    if(!section.current||!('IntersectionObserver' in window)){setReady(true);return}
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){
+        observer.disconnect()
+        setReady(true)
+      }
+    },{rootMargin:'400px 0px'})
+    observer.observe(section.current)
+    return ()=>observer.disconnect()
+  },[])
+  return {ref:section,'data-defer-art':ready?undefined:''}
+}
+
 function QuickTest({hi}:{hi:boolean}){
   const t=(en:string,hn:string)=>hi?hn:en
+  const sceneArt=useNearbyArt()
   const [braking,brake]=useState(false)
   const [progress,seek]=useState(1)
   const animation=useRef(0)
@@ -28,7 +47,7 @@ function QuickTest({hi}:{hi:boolean}){
     }
     animation.current=requestAnimationFrame(frame)
   }
-  return <section className="quickTest">
+  return <section className="quickTest" {...sceneArt}>
     <div>
       <div className="openingTag"><Orbit/>{t('Try it here','यहीं आज़माएँ')}</div>
       <h2>{t('Will the cart catch the ball?','क्या गेंद ट्रॉली में गिरेगी?')}</h2>
@@ -49,6 +68,7 @@ function QuickTest({hi}:{hi:boolean}){
 
 export default function Landing({hi,language}:WelcomeProps){
   const t=(en:string,hn:string)=>hi?hn:en
+  const portalArt=useNearbyArt()
   const [gravity,setGravity]=useState(0)
   const [sentence,write]=useState('')
   const [earned,setEarned]=useState<Lab[]>([])
@@ -77,14 +97,14 @@ export default function Landing({hi,language}:WelcomeProps){
   ]
   return <main className="landing">
     <div className="sky">
-    <Masthead view="home" hi={hi} language={language} online openTown={()=>{location.hash=mapLink(gravity)}}/>
+    <Masthead view="home" hi={hi} language={language} online townHref={mapLink(gravity)}/>
     <section className="opening">
         <div className="introCopy">
           <h1>{t('What if your ','अगर आपका ')}<em>{t('wrong answer','ग़लत जवाब')}<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M206 9C120-3 12 10 7 44c-5 32 92 43 163 41 74-2 126-19 124-45C292 13 214 5 128 12"/></svg></em>{t(' were right?',' सही होता?')}</h1>
           <p>{t('Tell this village what you believe about how things move. It will obey you and tomorrow’s paper will report the damage.','इस गाँव को बताइए कि चीज़ें कैसे चलती हैं। यह आपकी बात मानेगा और कल का अख़बार नुक़सान की ख़बर छापेगा।')}</p>
           <form className="sayIt" onSubmit={e=>{e.preventDefault();say(sentence)}}>
             <input value={sentence} maxLength={140} onChange={e=>write(e.target.value)} aria-label={t('Your idea in your own words','अपने शब्दों में आपका विचार')} placeholder={t('I think bricks fall faster','मुझे लगता है ईंट जल्दी गिरती है')}/>
-            <button><span>{t('Make it the law','नियम बनाएँ')}</span><ArrowRight/></button>
+            <button aria-label={t('Make it the law','नियम बनाएँ')}><span>{t('Make it the law','नियम बनाएँ')}</span><ArrowRight/></button>
           </form>
           <div className="heroLinks">
             {tries.map(([text,world])=><a key={text} href={worldLink(world)} onClick={()=>{spoken.text=text}}>“{text}”</a>)}
@@ -92,7 +112,10 @@ export default function Landing({hi,language}:WelcomeProps){
           </div>
         </div>
         <nav className="island" aria-label={t('Navgaon experiments','नवगाँव के प्रयोग')}>
-          <img src="/village.webp" width="1700" height="1095" alt="" fetchPriority="high"/>
+          <picture>
+            <source media="(max-width: 600px)" srcSet="/village-840.webp"/>
+            <img src="/village.webp" width="1700" height="1095" alt="" fetchPriority="high"/>
+          </picture>
           {pins.map(({id,icon:Icon,question})=><a key={id} className={'place '+id} href={'#v1-'+id+'-'+gravity}>
             <strong>{earned.includes(id)?<CircleCheck aria-label={t('Stamp earned','मुहर मिली')}/>:<Icon/>}{lesson(id,hi).name}</strong>
             <span>{question} <ArrowRight/></span>
@@ -108,7 +131,7 @@ export default function Landing({hi,language}:WelcomeProps){
         <em>{t('If','अगर')} “{idea(b,hi).name}” <ArrowRight/></em>
       </a>)}</div>
     </section>
-    <section className="portals">
+    <section className="portals" {...portalArt}>
       <h2>{t('Choose your adventure','अपना सफ़र चुनें')}</h2>
       <div>{portals.map(({id,name,desc,href})=><a key={id} className={'portal '+id} href={href}>
         <div className="spotArt" aria-hidden="true"/>

@@ -3,15 +3,15 @@ import {useEffect, useRef, useState, lazy, Suspense} from 'react'
 import Scene from './Scene'
 import Masthead from './Masthead'
 import {ArrowRight,ArrowUpRight,RotateCcw,Play,Pause,MapPin,MoveHorizontal,Orbit,Maximize2,Minimize2,Box} from 'lucide-react'
-import Town from './Town'
 import {preset,readSetting,mapLink} from '../lib/navgaon'
-import Navgaon from './navgaon/Navgaon'
-import Galat from './galat/Galat'
 import {readWorld,type World} from '../lib/galat'
 import Offline from './Offline'
 import {worldSeed,type Lab} from '../lib/labs'
 import {duration,sample,type Trial} from '../lib/physics'
 
+const Town=lazy(()=>import('./Town'))
+const Navgaon=lazy(()=>import('./navgaon/Navgaon'))
+const Galat=lazy(()=>import('./galat/Galat'))
 const Reality=lazy(()=>import('./Reality'))
 type Idea = 'a'|'b'
 type Stage = 'predict'|'test'|'explain'|'apply'|'done'
@@ -129,7 +129,8 @@ export default function Universe({Welcome}:{Welcome?:React.ComponentType<Welcome
   return <main>
     {typeof document!=='undefined'&&document.documentElement.dataset.solo&&<div className="soloBadge">{t('Offline edition · Solo labs','ऑफ़लाइन संस्करण · एकल प्रयोग')}</div>}
     <Masthead hi={hi} language={pickLanguage} online={onlineApp} view={galat?'galat':map!==null||town?'map':reality?'reality':'lab'} home={()=>{if(galat||map!==null||town||reality)go(null);else window.scrollTo(0,0)}} openTown={openTown}/>
-    {galat?<Galat hi={hi} world={galat} online={onlineApp}/>:map!==null?<Navgaon hi={hi} setting={map} go={go}/>:reality?<Suspense fallback={<p>{t('Loading lab…','प्रयोगशाला खुल रही है…')}</p>}><Reality hi={hi}/></Suspense>:town?<Town key={town.lab+town.setting} seed={town} hi={hi} go={go}/>:<>
+    <Suspense fallback={<p>{t('Loading lab…','प्रयोगशाला खुल रही है…')}</p>}>
+    {galat?<Galat hi={hi} world={galat} online={onlineApp}/>:map!==null?<Navgaon hi={hi} setting={map} go={go}/>:reality?<Reality hi={hi}/>:town?<Town key={town.lab+town.setting} seed={town} hi={hi} go={go}/>:<>
     <section className="intro lead">
       <div className="eyebrow"><Orbit size={17}/>{t('Experiment 01','प्रयोग 01')} <em>/</em> {t('Motion','गति')}</div>
       <h1>{t('Two theories. ','दो अनुमान। ')}<span>{t('One catch.','एक नतीजा।')}<svg viewBox="0 0 260 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 13Q115 -9 257 8Q263 11 254 11Q140 4 6 16Z" fill="currentColor"/></svg></span></h1>
@@ -199,6 +200,7 @@ export default function Universe({Welcome}:{Welcome?:React.ComponentType<Welcome
     <div className="modelNote">{t('Side view · Simulated paths · No air resistance','बगल से दृश्य · अनुमानित पथ · हवा का प्रतिरोध नहीं')}</div>
     <button className="townLink" onClick={openTown}><Box size={30}/><b>{t('Explore Navgaon','नवगाँव घूमें')}</b><span>{t('3 experiments · Shared gravity · Challenge a friend','3 प्रयोग · एक गुरुत्व · दोस्त को चुनौती दें')}</span><ArrowUpRight/></button>
     </>}
+    </Suspense>
     {onlineApp&&<Offline hi={hi}/>}
   </main>
 }

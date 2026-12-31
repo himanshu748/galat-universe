@@ -39,7 +39,7 @@
 .openingTag{display:flex;gap:9px;align-items:center;color:#b43c12;font-size:clamp(11px,.89vw,14px);letter-spacing:.13em;text-transform:uppercase;font-weight:800}
 .openingTag svg{width:19px;height:19px;stroke-width:2.2}
 .island{position:relative;width:116%;margin:0 -8% 0 -4%}
-.island>img{display:block;width:100%;height:auto;filter:drop-shadow(0 38px 26px #2a5a6e38)}
+.island img{display:block;width:100%;height:auto;filter:drop-shadow(0 38px 26px #2a5a6e38)}
 .place{--pin:#ed511c;position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);border-radius:26px;filter:drop-shadow(0 3px 5px #1f292840);padding-bottom:clamp(21px,2.4vw,37px)}
 .place.cart{left:32%;top:33%}
 .place.glide{left:70%;top:68%;--pin:#137965}
@@ -59,7 +59,7 @@
  .place span,.place strong,.portal .spotArt,.portal h3 svg{transition:all .22s ease}
  .introCopy h1 path{stroke-dasharray:1;animation:mark .8s .35s cubic-bezier(.6,0,.3,1) both}
  @keyframes mark{from{stroke-dashoffset:1}}
- .island>img{animation:hover 7s ease-in-out infinite alternate}
+ .island img{animation:hover 7s ease-in-out infinite alternate}
  @keyframes hover{to{transform:translateY(-9px)}}
  .place:after{animation:beacon 2.7s ease-out 2}
  .place.glide:after{animation-delay:.35s}
@@ -78,6 +78,7 @@
 .portal.video{background:#ece9fb}
 .portal.room{background:#fff3c8}
 .portal:hover{transform:translateY(-5px);box-shadow:0 9px 18px #52331612;border-color:#19233255}
+[data-defer-art] :is(.spotArt,.station){background-image:none}
 .spotArt{width:65%;aspect-ratio:1;margin:0 auto 6%;background:url('/portals.webp') left top/200% no-repeat;mix-blend-mode:multiply}
 .town .spotArt{background-position:right top}
 .video .spotArt{background-position:left bottom}

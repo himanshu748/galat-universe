@@ -1,21 +1,34 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef} from 'react'
 import {Sparkles,Box,FlaskConical,Menu,ScanLine,UsersRound,X} from 'lucide-react'
 type View='home'|'lab'|'map'|'reality'|'class'|'galat'
-export default function Masthead({hi,language,view,online,openTown,home}:{
-  hi:boolean,language:(on:boolean)=>void,view:View,online:boolean,openTown?:()=>void,home?:()=>void
+export default function Masthead({hi,language,view,online,openTown,townHref,home}:{
+  hi:boolean,language:(on:boolean)=>void,view:View,online:boolean,openTown?:()=>void,townHref?:string,home?:()=>void
 }){
   const t=(en:string,hn:string)=>hi?hn:en
   const active=(id:View)=>view===id?'page':undefined
-  const [open,setOpen]=useState(false)
-  const bar=useRef<HTMLElement>(null)
+  const menu=useRef<HTMLDetailsElement>(null)
+  const nav=useRef<HTMLElement>(null)
+  function close(){if(menu.current?.open)menu.current.open=false}
   useEffect(()=>{
-    if(!open)return
-    const away=(e:Event)=>{if(!bar.current?.contains(e.target as Node))setOpen(false)}
-    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);bar.current?.querySelector<HTMLElement>('.menuButton')?.focus()}}
-    document.addEventListener('pointerdown',away);document.addEventListener('keydown',escape)
-    return ()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',escape)}
-  },[open])
-  return <header className="mast" ref={bar}>
+    const away=(e:Event)=>{
+      const target=e.target as Element
+      if(!menu.current?.contains(target)&&!nav.current?.contains(target))close()
+    }
+    const escape=(e:KeyboardEvent)=>{
+      if(e.key!=='Escape'||!menu.current?.open)return
+      close()
+      menu.current.querySelector('summary')?.focus()
+    }
+    document.addEventListener('pointerdown',away)
+    document.addEventListener('focusin',away)
+    document.addEventListener('keydown',escape)
+    return ()=>{
+      document.removeEventListener('pointerdown',away)
+      document.removeEventListener('focusin',away)
+      document.removeEventListener('keydown',escape)
+    }
+  },[])
+  return <header className="mast">
     <a className="logo" href={view==='class'?'/':'#'} aria-label="Galat Universe">
       <svg viewBox="0 0 50 48" aria-hidden="true">
         <circle cx="24" cy="25" r="16.5" fill="#ff662f"/>
@@ -24,16 +37,19 @@ export default function Masthead({hi,language,view,online,openTown,home}:{
         <circle cx="44" cy="35" r="2.5" fill="#ff662f"/>
       </svg>Galat Universe
     </a>
-    <nav id="topNav" className={'topNav'+(open?' open':'')} aria-label={t('Main','मुख्य')} onClick={()=>setOpen(false)}>
+    {/* The browser owns open, including taps before hydration. Keep one nav for both layouts. */}
+    <details className="menuToggle" ref={menu} suppressHydrationWarning>
+      <summary className="menuButton" aria-controls="topNav"><Menu/><X/>{t('Menu','मेन्यू')}</summary>
+    </details>
+    <nav ref={nav} id="topNav" className="topNav" aria-label={t('Main','मुख्य')} onClick={close}>
       <a href={view==='class'?'/#galat':'#galat'} aria-current={active('galat')}><Sparkles/>{t('My universe','मेरा यूनिवर्स')}</a>
       {home?<button aria-current={active('lab')} onClick={home}><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</button>:<a href="/#lab"><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</a>}
       <div className="homeLinks">
-        {openTown?<button className="villageEntry" aria-current={active('map')} onClick={openTown}><Box/>{t('3D Navgaon','3D नवगाँव')}</button>:<a href="/#navgaon"><Box/>{t('3D Navgaon','3D नवगाँव')}</a>}
+        {openTown?<button className="villageEntry" aria-current={active('map')} onClick={openTown}><Box/>{t('3D Navgaon','3D नवगाँव')}</button>:<a className={townHref?'villageEntry':undefined} href={townHref??'/#navgaon'}><Box/>{t('3D Navgaon','3D नवगाँव')}</a>}
         <a href={view==='class'?'/#reality':'#reality'} aria-current={active('reality')}><ScanLine/>{t('Reality Check','वीडियो जाँच')}</a>
         {online&&<a aria-current={active('class')} href="/classroom" onClick={view==='class'?e=>e.preventDefault():undefined}><UsersRound/>{t('Live classroom','लाइव कक्षा')}</a>}
       </div>
     </nav>
     <div className="languages"><button lang="en" aria-pressed={!hi} onClick={()=>language(false)}>English</button><button lang="hi" aria-pressed={hi} onClick={()=>language(true)}>हिंदी</button></div>
-    <button className="menuButton" aria-expanded={open} aria-controls="topNav" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}{t('Menu','मेन्यू')}</button>
   </header>
 }

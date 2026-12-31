@@ -7,5 +7,7 @@ export const metadata={title,description,
   openGraph:{title,description,type:'website',images:[{url:'/share.jpg',width:1200,height:630,alt:'A low-poly Indian village where an elephant has just fallen off the school roof'}]},
   twitter:{card:'summary_large_image'}}
 export default function Layout({children}:{children:React.ReactNode}){
-  return <html lang="en"><body>{children}</body></html>
+  return <html lang="en"><head>
+    <link rel="preload" as="font" href="/jakarta.woff2" type="font/woff2" crossOrigin="anonymous"/>
+  </head><body>{children}</body></html>
 }

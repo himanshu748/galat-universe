@@ -11,7 +11,7 @@ h2{font-size:clamp(25px,2.16vw,31px);letter-spacing:-.036em;margin:22px 0 10px;l
 p{color:var(--muted);line-height:1.55}
 button,input,select{cursor:pointer;touch-action:manipulation;font:inherit}
 button{background:transparent;border:0;border-radius:12px;color:inherit;font-weight:700}
-button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #1f67e6;outline-offset:3px}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #1f67e6;outline-offset:3px}
 button:disabled{cursor:default;opacity:.5}
 a{color:var(--jade);text-underline-offset:4px}
 @media(prefers-reduced-motion:no-preference){button,a{transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s,transform .15s}button:active:enabled{transform:translateY(1px)}}
@@ -30,7 +30,7 @@ body{overflow-x:clip}
 .languages{padding:3px;background:#19233210;border-radius:24px}
 .languages button{padding:5px 13px;border-radius:24px;font-size:14px;min-height:34px;color:#46505e}
 .languages [aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #16243525}
-.menuButton{display:none}
+.menuToggle{display:none}
 .intro{margin:30px 0}
 .intro p{font-size:clamp(15px,1.25vw,18px)}
 .eyebrow,.steps,.scene-top,footer{font-weight:750;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
@@ -105,10 +105,13 @@ footer button{text-decoration:underline;padding:10px 0}
 @media(max-width:1100px){main{width:94%}.mast .logo{font-size:20px}.mast .topNav :is(button,a){font-size:14px;padding:8px 10px}.topNav,.mast .homeLinks{gap:0}.languages button{padding:5px 10px}.workspace{gap:16px}.readings span+span{padding-left:5%}}
 @media(max-width:940px){
  .mast{min-height:68px;gap:10px}.mast .logo{margin-right:auto}
- .menuButton{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 12px;border-radius:30px;background:var(--ink);color:#fff;font-size:15px}
+ .menuToggle{display:block;order:1}
+ .menuButton::-webkit-details-marker{display:none}
+ .menuToggle[open] svg:first-child,.menuToggle:not([open]) svg:last-of-type{display:none}
+ .menuButton{display:flex;cursor:pointer;touch-action:manipulation;list-style:none;font-weight:700;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 12px;border-radius:30px;background:var(--ink);color:#fff;font-size:15px}
  .menuButton svg{width:20px;height:20px}
  .topNav{display:none;position:absolute;z-index:5;inset:calc(100% - 2px) 0 auto;padding:10px;border-radius:22px;background:#fff;box-shadow:0 18px 50px #16243540,0 0 0 1px #1624351a}
- .topNav.open{display:grid;gap:2px}.mast .homeLinks{display:contents}
+ .menuToggle[open]+.topNav{display:grid;gap:2px}.mast .homeLinks{display:contents}
  .mast .topNav :is(button,a){font-size:17px;gap:14px;padding:12px 16px;min-height:52px;border-radius:14px;color:var(--ink);text-align:left}
  .mast .topNav svg{display:block}
  .restart{top:0;bottom:auto;padding:5px 9px;font-size:12px}
