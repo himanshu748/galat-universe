@@ -5,7 +5,11 @@ import {quality,pixelRatio,frameBudget} from '../app/navgaon/quality.ts'
 test('a high density display cannot override memory, core or pixel limits',()=>{
   const low=quality(8,2,true)
   assert.equal(low.compact,true)
-  assert.equal(quality(4,undefined,false).compact,true)
+  assert.equal(quality(4,undefined,true).compact,true)
+  assert.equal(quality(4,4,false).compact,true)
+  const laptop=quality(4,undefined,false)
+  assert.equal(laptop.compact,false)
+  assert.equal(pixelRatio(laptop,860,573,1,1),1)
   assert.equal(quality(8,8,false).compact,false)
   for(const [w,h] of [[330,310],[640,450],[1800,760],[350,1200]]){
     const d=pixelRatio(low,w,h,3,1)

@@ -9,7 +9,21 @@ import Offline from './Offline'
 import {worldSeed,type Lab} from '../lib/labs'
 import {duration,sample,type Trial} from '../lib/physics'
 
-const Town=lazy(()=>import('./Town'))
+// Each deploy removes the previous build's files. A page left open across one asks
+// for a file that is gone, so load the new version once instead of failing.
+function current<T>(part:Promise<T>):Promise<T>{
+  return part.catch(error=>{
+    let last=Date.now()
+    try{
+      last=Number(sessionStorage.getItem('galat.renewed'))
+      sessionStorage.setItem('galat.renewed',String(Date.now()))
+    }catch{/* Without storage a reload could repeat forever. */}
+    if(!navigator.onLine||Date.now()-last<20000)throw error
+    location.reload()
+    return new Promise<T>(()=>{})
+  })
+}
+const Town=lazy(()=>current(import('./Town')))
 // Start the engine and the chosen interface together. The landing page and
 // non-3D labs never request Three. The map handles failed imports locally.
 const loadNavgaon=()=>import('./navgaon/Navgaon')
@@ -23,9 +37,9 @@ if(typeof window!=='undefined'){
   if(preset(location.hash)!==null)void loadVillage(loadNavgaon).catch(()=>{})
   else if(readWorld(location.hash))void loadVillage(loadGalat).catch(()=>{})
 }
-const Navgaon=lazy(()=>loadVillage(loadNavgaon))
-const Galat=lazy(()=>loadVillage(loadGalat))
-const Reality=lazy(()=>import('./Reality'))
+const Navgaon=lazy(()=>current(loadVillage(loadNavgaon)))
+const Galat=lazy(()=>current(loadVillage(loadGalat)))
+const Reality=lazy(()=>current(import('./Reality')))
 type Idea = 'a'|'b'
 type Stage = 'predict'|'test'|'explain'|'apply'|'done'
 

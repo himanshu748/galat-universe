@@ -1,7 +1,10 @@
 // Prefer device hints over the phone's advertised screen resolution. Some browsers
 // expose neither RAM nor a meaningful core count, so also bound touch displays.
 export function quality(cores:number,memory:number|undefined,touch:boolean){
-  const compact=(memory!==undefined&&memory<=4)||(cores>0&&cores<=4)||(touch&&!cores)
+  const compact=(memory!==undefined&&memory<=4)||(touch&&cores<=4)
+  // Plenty of good laptops have four cores. Keep edges and shadows; frameBudget
+  // still lowers the resolution if one of them can't keep up.
+  if(!touch&&!compact&&cores>0&&cores<=4)return {compact,maxRatio:1.25,maxSide:1200,maxPixels:900000,shadowSize:1024}
   if(touch&&!compact)return {compact,maxRatio:1.8,maxSide:1024,maxPixels:540000,shadowSize:768}
   return compact
     ? {compact,maxRatio:1.5,maxSide:768,maxPixels:280000,shadowSize:0}

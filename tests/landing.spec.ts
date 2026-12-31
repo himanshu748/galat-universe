@@ -136,3 +136,15 @@ test('phones load one small village and defer lower artwork until scrolling',asy
   await page.locator('.quickScene').scrollIntoViewIfNeeded()
   await expect.poll(()=>images).toContain('/station.webp')
 })
+
+test('a page left open across a deploy picks up the new version by itself',async({page})=>{
+  await page.goto(base)
+  await page.waitForLoadState('networkidle')
+  let gone=0
+  await page.route('**/*.js',route=>{gone++;return route.fulfill({status:404,body:'Not Found'})})
+  page.on('request',r=>{if(r.isNavigationRequest())void page.unroute('**/*.js')})
+  await page.locator('.heroLinks a').first().click()
+  await expect(page.locator('.lawbook')).toBeVisible()
+  await expect(page).toHaveURL(/#galat-100$/)
+  expect(gone).toBeGreaterThan(0)
+})
