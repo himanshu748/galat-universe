@@ -239,7 +239,8 @@ footer button{text-decoration:underline;padding:10px 0}
 .modelView canvas:active{cursor:grabbing}
 .modelLoader{position:absolute;inset:50% 0 auto;text-align:center;color:var(--ink);font-weight:650;pointer-events:none}
 .modelPins button{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;background:#fffdf3;color:var(--ink);padding:5px 11px 5px 5px;border:1px solid #3a5356;border-radius:24px;box-shadow:0 3px 0 #15333a40,0 6px 15px #19373924;font-size:13px;white-space:nowrap}
-.modelPins button:disabled{visibility:hidden}
+.flat .modelLoader{inset:auto 0 12px;font-size:14px}
+.flat canvas{pointer-events:none}
 .modelPins b,.labRail b{color:white;display:grid;place-items:center;font:700 12px ui-monospace,monospace;width:25px;height:25px;border-radius:50%;background:#006658}
 .modelPins button:nth-child(2) b,.labRail button:nth-child(2) b{background:#b84626}
 .modelPins button:nth-child(3) b,.labRail button:nth-child(3) b{background:#46578a}

@@ -82,6 +82,7 @@ test('WebGL unavailable still offers all three experiments',async({page})=>{
   })
   await page.goto(url+'#navgaon')
   await expect(page.locator('.paperTown')).toBeVisible({timeout:12000})
+  await expect(page.locator('.modelView canvas')).toHaveCount(0)
   for(const lab of ['cart','drop','glide']){
     await page.locator('[data-pin='+lab+']').click()
     await expect(page.locator('[data-enter='+lab+']')).toBeVisible()
@@ -106,4 +107,56 @@ test('gravity challenge restores the previous time and orbit controls accept poi
   await page.locator('.play').click()
   await expect(page.locator('.timeline span')).not.toContainText('2.00')
   await page.locator('.play').click()
+})
+
+test('a small phone can pick a lab while 3D downloads and keeps its selection',async({browser})=>{
+  const page=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:360,height:740},deviceScaleFactor:3,reducedMotion:'reduce'})
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'deviceMemory',{value:2})
+    Object.defineProperty(navigator,'hardwareConcurrency',{value:4})
+  })
+  let release!:()=>void
+  const gate=new Promise<void>(resolve=>{release=resolve})
+  await page.route('**/*.js',async route=>{
+    const response=await route.fetch()
+    if((await response.text()).includes('WebGLRenderer'))await gate
+    await route.fulfill({response})
+  })
+  try{
+    await page.goto(url+'#navgaon-0',{waitUntil:'domcontentloaded'})
+    await expect(page.locator('.modelLoader')).toBeVisible()
+    await page.locator('[data-pin=drop]').tap()
+    await expect(page.locator('[data-enter=drop]')).toBeVisible()
+    await page.locator('[data-gravity="2"]').tap()
+    release()
+    await expect(page.locator(canvas)).toBeVisible({timeout:15000})
+    await expect(page.locator('.paperTown')).toHaveCount(0)
+    await expect(page.locator('[data-enter=drop]')).toBeVisible()
+    await expect(page.locator('[data-spot=drop] strong')).toHaveText('0.82 s')
+    const [w,h]=await page.locator('canvas').evaluate((c:HTMLCanvasElement)=>[c.width,c.height])
+    expect(w).toBeGreaterThan(300)
+    expect(w*h).toBeLessThanOrEqual(280000)
+    await page.locator('.focusTitle button').first().tap()
+    await page.locator('[data-pin=cart]').tap()
+    await expect(page.locator('[data-enter=cart]')).toBeVisible()
+    await fits(page)
+  }finally{release();await page.close()}
+})
+
+test('playing village stops updating offscreen and resumes when visible',async({page})=>{
+  await page.setViewportSize({width:360,height:500})
+  await page.goto(url+'#navgaon-0')
+  await page.locator(canvas).waitFor()
+  const slider=page.locator('.timeline input')
+  await page.locator('.play').click()
+  await expect.poll(()=>slider.inputValue()).not.toBe('560')
+  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))
+  await expect(page.locator(canvas)).not.toBeInViewport()
+  // Allow the observer to run before sampling several timeline refresh periods.
+  await page.waitForTimeout(150)
+  const frozen=await slider.inputValue()
+  await page.waitForTimeout(500)
+  expect(await slider.inputValue()).toBe(frozen)
+  await page.locator(canvas).scrollIntoViewIfNeeded()
+  await expect.poll(()=>slider.inputValue()).not.toBe(frozen)
 })

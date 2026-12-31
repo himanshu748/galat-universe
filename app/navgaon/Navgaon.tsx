@@ -4,6 +4,7 @@ import {gravitySettings,labs,lesson,type Lab} from '../../lib/labs'
 import {mapLink,saveSetting,stamps,clearTown} from '../../lib/navgaon'
 import {townMotion} from '../../lib/townMotion'
 import Scientist,{Tara} from './Scientist'
+import {usePlayback} from './usePlayback'
 import type {Controls,mount} from './engine'
 
 function PaperMap({time,gravity}:{time:number,gravity:number}){
@@ -39,7 +40,6 @@ export default function Navgaon({hi,setting,go}:Props){
   const [failed,fail]=useState(false)
   const [loading,load]=useState(true)
   const [saved,save]=useState<Lab[]>(()=>stamps())
-  const [seconds,setTime]=useState(.56)
   const [playing,play]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches)
   const canvas=useRef<HTMLCanvasElement>(null)
   const labels=useRef<HTMLDivElement>(null)
@@ -48,7 +48,8 @@ export default function Navgaon({hi,setting,go}:Props){
   const ref=useRef<Controls>({focus:null,gravity,time:.56,angle:defaultAngle,zoom:1,playing,snap:true})
   const twoD=flat||failed
   useEffect(()=>{engine.current?.invalidate()},[hi])
-  const clock=useRef(.56)
+  const paper=twoD||loading
+  const {view,seconds,seek}=usePlayback(ref,engine,playing,paper,.52,2.38)
   const motion=townMotion(gravity,seconds)
   function select(lab:Lab|null){
     const s=ref.current
@@ -57,10 +58,6 @@ export default function Navgaon({hi,setting,go}:Props){
     engine.current?.reset()
     choose(lab)
   }
-  function seek(sec:number){
-    clock.current=sec;setTime(sec);ref.current.time=sec
-    engine.current?.invalidate()
-  }
   useEffect(()=>{
     if(twoD)return
     let dead=false
@@ -68,8 +65,7 @@ export default function Navgaon({hi,setting,go}:Props){
     import('./engine').then(({mount})=>{
       if(dead||!canvas.current||!labels.current)return
       const buttons=Array.from(labels.current.querySelectorAll('button'))
-      engine.current=mount(canvas.current,ref.current,buttons,()=>fail(true),select)
-      load(false)
+      engine.current=mount(canvas.current,ref.current,buttons,()=>fail(true),select,()=>load(false))
     }).catch(()=>{if(!dead)fail(true)})
     return ()=>{dead=true;engine.current?.dispose();engine.current=null}
   },[twoD])
@@ -78,23 +74,6 @@ export default function Navgaon({hi,setting,go}:Props){
     ref.current.gravity=gravity
     engine.current?.invalidate()
   },[setting,gravity])
-  useEffect(()=>{
-    ref.current.playing=playing;engine.current?.invalidate()
-    if(!playing)return
-    let id=0,last=performance.now(),painted=last
-    const frame=(now:number)=>{
-      const advance=Math.min(.1,(now-last)/1000)*.52
-      last=now
-      if(!document.hidden){
-        clock.current=(clock.current+advance)%2.38
-        ref.current.time=Math.min(2,clock.current)
-        if(now-painted>=60){setTime(ref.current.time);painted=now}
-      }
-      id=requestAnimationFrame(frame)
-    }
-    id=requestAnimationFrame(frame)
-    return ()=>cancelAnimationFrame(id)
-  },[playing])
   const values={cart:motion.airtime.toFixed(2)+' s',drop:motion.fall.toFixed(2)+' s',glide:'4.00 m'}
   const text={
     cart:t('Ball airtime','गेंद का उड़ान समय'),
@@ -128,7 +107,7 @@ export default function Navgaon({hi,setting,go}:Props){
   return <div className="navgaon">
     <div className="tourTop"><button onClick={()=>go(null)}>← {t('Guided lesson','पहला पाठ')}</button>
     <button className="quizButton" aria-pressed={quiz} onClick={toggleQuiz}><Tara/>{quiz?t('End challenge','चुनौती बंद करें'):t('Gravity challenge','गुरुत्व चुनौती')}</button>
-    <button data-flat onClick={()=>{lowPower(!twoD);fail(false)}}>{twoD?t('Try 3D','3D आज़माएँ'):t('Use 2D map','2D नक्शा')}</button></div>
+    <button data-flat onClick={()=>{load(twoD);lowPower(!twoD);fail(false)}}>{twoD?t('Try 3D','3D आज़माएँ'):t('Use 2D map','2D नक्शा')}</button></div>
     <div className="villageTitle">
       <div><div className="eyebrow">{t('GALAT UNIVERSE   /   FIELD TRIP','गलत यूनिवर्स   /   भ्रमण')}</div>
       <h1>{t('Welcome to Navgaon','नवगाँव में आपका स्वागत है')}</h1></div>
@@ -136,8 +115,9 @@ export default function Navgaon({hi,setting,go}:Props){
     </div>
     <div className="navGrid">
       <section className="townView">
-        <div className={'modelView'+(twoD?' flat':'')} data-sky={setting}>
-          {twoD?<PaperMap time={seconds} gravity={gravity}/>:<canvas tabIndex={0} ref={canvas} aria-label={t('3D town. Drag or use arrows to orbit, plus or minus to zoom and Home to reset.','3D गाँव। तीर कुंजियों से घुमाएँ। प्लस या माइनस से ज़ूम, Home से रीसेट।')} onKeyDown={e=>{
+        <div ref={view} className={'modelView'+(paper?' flat':'')} data-sky={setting}>
+          {paper&&<PaperMap time={seconds} gravity={gravity}/>}
+          {!twoD&&<canvas tabIndex={loading?-1:0} ref={canvas} aria-label={t('3D town. Drag or use arrows to orbit, plus or minus to zoom and Home to reset.','3D गाँव। तीर कुंजियों से घुमाएँ। प्लस या माइनस से ज़ूम, Home से रीसेट।')} onKeyDown={e=>{
             if(e.key==='ArrowLeft'||e.key==='ArrowRight')rotate(e.key==='ArrowLeft'?-.35:.35)
             else if(['+','=','-'].includes(e.key))zoom(e.key==='-'?-.2:.2)
             else if(e.key==='Home')reset()
@@ -145,13 +125,13 @@ export default function Navgaon({hi,setting,go}:Props){
             e.preventDefault()
           }}/>}
           {!twoD&&loading&&<span className="modelLoader" role="status">{t('Building Navgaon…','नवगाँव बन रहा है…')}</span>}
-          <div className="modelPins" key={String(twoD)} ref={labels} hidden={!!focus&&!twoD}>
-            {labs.map((lab,i)=><button key={lab} data-pin={lab} disabled={!twoD&&loading} onClick={()=>select(lab)}>
+          <div className="modelPins" key={String(twoD)} ref={labels} hidden={!!focus&&!paper}>
+            {labs.map((lab,i)=><button key={lab} data-pin={lab} onClick={()=>select(lab)}>
               <b>{saved.includes(lab)?'✓':'0'+(i+1)}</b><span>{lab==='cart'?t('Station','स्टेशन'):lesson(lab,hi).name}</span>
             </button>)}
           </div>
           {quiz&&<span className="challengeG">{['1×','1.25×','1.5×'][setting]} g</span>}
-          {!twoD&&<div className="orbitBar">
+          {!paper&&<div className="orbitBar">
             <button aria-label={t('Rotate left','बाएँ घुमाएँ')} onClick={()=>rotate(-.45)}>↶</button>
             <button aria-label={t('Rotate right','दाएँ घुमाएँ')} onClick={()=>rotate(.45)}>↷</button>
             <button aria-label={t('Zoom out','छोटा करें')} onClick={()=>zoom(-.2)}>−</button>
@@ -177,7 +157,7 @@ export default function Navgaon({hi,setting,go}:Props){
             <span>{t('Speed','चाल')} <strong>2 m/s</strong></span>
             <span>{t('Distance','दूरी')} <strong>{motion.puck.a.toFixed(2)} m</strong></span>
           </>}</div>}
-          <small>{failed?t('3D unavailable. All three labs work on this map.','3D नहीं चला। तीनों प्रयोग इस नक्शे पर उपलब्ध हैं।'):twoD?t('Choose a stop to enter a lab.','प्रयोग के लिए एक स्थान चुनें।'):t('Drag to rotate · Select a pin to zoom in · One clock runs all three tests.','घुमाने के लिए खींचें · पास जाने के लिए पिन चुनें · तीनों प्रयोग एक घड़ी से चलते हैं।')}</small>
+          <small>{failed?t('3D unavailable. All three labs work on this map.','3D नहीं चला। तीनों प्रयोग इस नक्शे पर उपलब्ध हैं।'):paper?t('Choose a stop to enter a lab.','प्रयोग के लिए एक स्थान चुनें।'):t('Drag to rotate · Select a pin to zoom in · One clock runs all three tests.','घुमाने के लिए खींचें · पास जाने के लिए पिन चुनें · तीनों प्रयोग एक घड़ी से चलते हैं।')}</small>
         </section>
       </section>
       {quiz?<Scientist hi={hi} pose={pose} close={toggleQuiz}/>:<aside className="notebook townGuide">

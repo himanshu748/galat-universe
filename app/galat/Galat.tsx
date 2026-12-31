@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowDown,ArrowRight,Check,Download,Link2,Pause,Play,Quote,RotateCcw,ShieldQuestion} from 'lucide-react'
 import {beliefs,count,g,hear,ours,place,spoken,worldLink,worldMotion,type Belief,type World} from '../../lib/galat'
+import {usePlayback} from '../navgaon/usePlayback'
 import type {Controls,mount} from '../navgaon/engine'
 import {frontPage,idea,paperImage,paperLine,paperName} from './stories'
 
@@ -26,7 +27,6 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
   const [focus,look]=useState<Belief|null>(()=>beliefs.find(b=>world[b])??null)
   const [sentence,write]=useState('')
   const [reply,answer]=useState('')
-  const [seconds,setTime]=useState(.55)
   const [playing,play]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [failed,fail]=useState(false)
   const [loading,load]=useState(true)
@@ -37,12 +37,13 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
   const [verdicts,decide]=useState<Partial<Record<Belief,'kept'|'changed'>>>({})
   const canvas=useRef<HTMLCanvasElement>(null)
   const engine=useRef<ReturnType<typeof mount>|null>(null)
-  const clock=useRef(.55)
   const ref=useRef<Controls>({focus:focus&&place[focus],gravity:g,time:.55,angle:.38,zoom:focus?1.16:1,playing,snap:true,world})
+  const {view,seconds,seek}=usePlayback(ref,engine,playing,failed,.55,2.5)
   const m=worldMotion(world,seconds)
   const go=(next:World)=>{history.replaceState(null,'',worldLink(next));window.dispatchEvent(new HashChangeEvent('hashchange'))}
 
   useEffect(()=>{
+    if(failed)return
     let dead=false
     import('../navgaon/engine').then(({mount})=>{
       if(dead||!canvas.current)return
@@ -50,7 +51,7 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
       load(false)
     }).catch(()=>{if(!dead)fail(true)})
     return ()=>{dead=true;engine.current?.dispose();engine.current=null}
-  },[])
+  },[failed])
   const star=beliefs.find(b=>world[b])??null
   /* Without WebGL, a picture taken in the 3D village stands behind the working diagram. */
   const stills=failed&&online&&!noStill
@@ -66,24 +67,6 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
     fetch('/api/atlas').then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.laws))setAtlas(d.laws)}).catch(()=>{})
   },[online])
   useEffect(()=>{
-    ref.current.playing=playing;engine.current?.invalidate()
-    if(!playing)return
-    let id=0,last=performance.now(),painted=0
-    const frame=(now:number)=>{
-      const step=Math.min(.1,(now-last)/1000)*.55
-      last=now
-      if(!document.hidden){
-        clock.current=(clock.current+step)%2.5
-        ref.current.time=Math.min(2,clock.current)
-        if(now-painted>=60){setTime(ref.current.time);painted=now}
-      }
-      id=requestAnimationFrame(frame)
-    }
-    id=requestAnimationFrame(frame)
-    return ()=>cancelAnimationFrame(id)
-  },[playing])
-
-  useEffect(()=>{
     if(!spoken.text)return
     const text=spoken.text
     spoken.text='';write(text);listen(text)
@@ -94,7 +77,6 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
     Object.assign(ref.current,{focus:b&&place[b],angle:b?.19:.38,zoom:b?1.16:1})
     engine.current?.reset()
   }
-  function seek(s:number){clock.current=s;ref.current.time=s;setTime(s);engine.current?.invalidate()}
   function set(b:Belief,on:boolean){
     const next={...world,[b]:on}
     show(on?b:beliefs.find(k=>next[k])??null)
@@ -153,7 +135,7 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
     </section>
     <div className="navGrid">
       <section className="townView">
-        <div className="modelView galatSky" data-odd={total}>
+        <div ref={view} className="modelView galatSky" data-odd={total}>
           {failed?<>{stills&&<img className="galatStill" src={still(focus&&world[focus]?focus:null)} onError={()=>dropStill(true)} alt={t('Navgaon village, running on your laws','आपके नियमों से चलता नवगाँव')}/>}<Diagram m={m} world={world} view={stills&&focus?{carry:'20 10 680 135',heavy:'150 140 400 155',fade:'20 370 680 60'}[focus]:'0 0 720 440'}/></>:<canvas ref={canvas} aria-label={t('3D village running on your laws. Drag to rotate.','आपके नियमों से चलता 3D गाँव। घुमाने के लिए खींचें।')}/>}
           {!failed&&loading&&<span className="modelLoader" role="status">{t('Building Navgaon…','नवगाँव बन रहा है…')}</span>}
           <div className="galatKey">

@@ -10,8 +10,21 @@ import {worldSeed,type Lab} from '../lib/labs'
 import {duration,sample,type Trial} from '../lib/physics'
 
 const Town=lazy(()=>import('./Town'))
-const Navgaon=lazy(()=>import('./navgaon/Navgaon'))
-const Galat=lazy(()=>import('./galat/Galat'))
+// Start the engine and the chosen interface together. The landing page and
+// non-3D labs never request Three. The map handles failed imports locally.
+const loadNavgaon=()=>import('./navgaon/Navgaon')
+const loadGalat=()=>import('./galat/Galat')
+function loadVillage<T>(view:()=>Promise<T>){
+  const ui=view()
+  void import('./navgaon/engine').catch(()=>{})
+  return ui
+}
+if(typeof window!=='undefined'){
+  if(preset(location.hash)!==null)void loadVillage(loadNavgaon).catch(()=>{})
+  else if(readWorld(location.hash))void loadVillage(loadGalat).catch(()=>{})
+}
+const Navgaon=lazy(()=>loadVillage(loadNavgaon))
+const Galat=lazy(()=>loadVillage(loadGalat))
 const Reality=lazy(()=>import('./Reality'))
 type Idea = 'a'|'b'
 type Stage = 'predict'|'test'|'explain'|'apply'|'done'

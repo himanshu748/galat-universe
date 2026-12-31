@@ -11,11 +11,11 @@ const pi=Math.PI
 
 // Static miniature pieces are batched by shape. Repeated roof tiles, window
 // surrounds, tree crowns and railway sleepers each share geometry.
-export function buildVillage(scene:T.Scene){
+export function buildVillage(scene:T.Scene,compact=false){
   let state=76
   const rand=()=>((state=state*16807%2147483647)/2147483647)
   const cube=new T.BoxGeometry(),orb=new T.IcosahedronGeometry(1,0),round=new T.IcosahedronGeometry(1,1)
-  const tube=new T.CylinderGeometry(1,1,1,12),cone=new T.CylinderGeometry(.12,1,1,8)
+  const tube=new T.CylinderGeometry(1,1,1,compact?8:12),cone=new T.CylinderGeometry(.12,1,1,8)
   const paint=new T.MeshLambertMaterial()
   const batches=new Map<T.BufferGeometry,{matrix:T.Matrix4,color:number}[]>()
   const scratch=new T.Object3D()
@@ -34,16 +34,17 @@ export function buildVillage(scene:T.Scene){
     piece(tube,color,mid.x,mid.y,mid.z,r,len,r,rot.x,rot.y,rot.z)
   }
   function plaque(x:number,y:number,z:number,w:number,h:number,lines:string[],bg='#ffca37',fg='#162d34'){
-    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=Math.ceil(512*h/w)
+    const pixels=compact?256:512
+    const canvas=document.createElement('canvas');canvas.width=pixels;canvas.height=Math.ceil(pixels*h/w)
     const c=canvas.getContext('2d')!
-    c.fillStyle=bg;c.fillRect(0,0,512,canvas.height)
-    c.strokeStyle=fg;c.lineWidth=12;c.strokeRect(6,6,500,canvas.height-12)
+    c.fillStyle=bg;c.fillRect(0,0,pixels,canvas.height)
+    c.strokeStyle=fg;c.lineWidth=pixels/44;c.strokeRect(c.lineWidth/2,c.lineWidth/2,pixels-c.lineWidth,canvas.height-c.lineWidth)
     c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle'
     lines.forEach((l,i)=>{
       c.font='bold '+Math.floor(canvas.height/(lines.length+.5))+'px Arial,sans-serif'
-      c.fillText(l,256,(i+.53)*canvas.height/lines.length,460)
+      c.fillText(l,pixels/2,(i+.53)*canvas.height/lines.length,pixels*.9)
     })
-    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=compact?1:4
     const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,side:T.DoubleSide}))
     mesh.position.set(x,y,z);scene.add(mesh)
   }
@@ -54,7 +55,7 @@ export function buildVillage(scene:T.Scene){
     shape.lineTo(w,d-r);shape.quadraticCurveTo(w,d,w-r,d)
     shape.lineTo(-w+r,d);shape.quadraticCurveTo(-w,d,-w,d-r)
     shape.lineTo(-w,-d+r);shape.quadraticCurveTo(-w,-d,-w+r,-d)
-    const geo=new T.ExtrudeGeometry(shape,{depth:h,bevelThickness:.09,bevelSize:.09,bevelSegments:2,curveSegments:5})
+    const geo=new T.ExtrudeGeometry(shape,{depth:h,bevelThickness:.09,bevelSize:.09,bevelSegments:compact?1:2,curveSegments:compact?3:5})
     piece(geo,colour,0,y-h-.09,0,1,1,1,-pi/2)
   }
   land(10.39,7.25,-.65,.63,0x9c5135)
@@ -277,13 +278,24 @@ export function buildVillage(scene:T.Scene){
     const x=rand()*18-9,z=rand()*.56+6.8
     piece(orb,i%3?gold:white,x,.34,z,.083,.135,.082)
   }
-  // Use one draw per primitive for all static objects.
-  for(const [shape,items] of batches){
-    const group=new T.InstancedMesh(shape,paint,items.length)
-    items.forEach(({matrix,color},i)=>{group.setMatrixAt(i,matrix);group.setColorAt(i,new T.Color(color))})
-    group.castShadow=true;group.receiveShadow=true
-    group.computeBoundingSphere();scene.add(group)
+  // The vertical guides never move. Batch them with the other static shapes.
+  for(const x of [-1.73,-.52]){
+    for(let i=1;i<11;i++)piece(orb,white,x,.4+i*.306,-3.25,.043,.043,.043)
   }
+  // One draw per shape within each rigid group. Its parent can still move freely.
+  function flush(parent:T.Object3D){
+    const colour=new T.Color()
+    for(const [shape,items] of batches){
+      const group=new T.InstancedMesh(shape,paint,items.length)
+      items.forEach(({matrix,color},i)=>{group.setMatrixAt(i,matrix);group.setColorAt(i,colour.setHex(color))})
+      group.castShadow=group.receiveShadow=!compact&&parent===scene
+      // Each static batch spans the town. Avoid computing a sphere for every tiny piece.
+      if(parent===scene)group.frustumCulled=false
+      parent.add(group)
+    }
+    batches.clear()
+  }
+  flush(scene)
 
   // Moving props. Simulation distances are scaled uniformly inside each lab.
   function prop(parent:T.Object3D,geo:T.BufferGeometry,c:number,x:number,y:number,z:number,w:number,h:number,d:number){
@@ -291,27 +303,29 @@ export function buildVillage(scene:T.Scene){
     m.scale.set(w,h,d);m.position.set(x,y,z);parent.add(m);return m
   }
   const trolley=new T.Group();scene.add(trolley)
-  prop(trolley,cube,0xc72713,0,0,0,.94,.23,.52)
-  prop(trolley,cube,0xffbd31,0,.131,0,.99,.064,.59)
-  for(const x of [-.32,.32])for(const z of [-.235,.235])prop(trolley,tube,ink,x,-.117,z,.119,.106,.119).rotation.x=pi/2
+  box(0xc72713,0,0,0,.94,.23,.52)
+  box(0xffbd31,0,.131,0,.99,.064,.59)
+  for(const x of [-.32,.32])for(const z of [-.235,.235])piece(tube,ink,x,-.117,z,.119,.106,.119,pi/2)
+  flush(trolley)
   const ball=prop(scene,round,0xff6216,0,0,3.06,.21,.21,.21)
   const postOne=prop(scene,round,0x008ca2,-1.73,0,-3.25,.2,.2,.2)
   const postTwo=prop(scene,round,0xef5217,-.52,0,-3.25,.2,.2,.2)
-  for(const x of [-1.73,-.52]){
-    for(let i=1;i<11;i++)prop(scene,orb,white,x,.4+i*.306,-3.25,.043,.043,.043)
-  }
   const disc=prop(scene,tube,ink,0,.23,1.72,.195,.18,.195)
   // The illustrated flight paths are recalculated from the shared equations.
-  const beads=Array.from({length:13},()=>prop(scene,orb,white,0,0,3.06,.057,.057,.057))
+  const beads=new T.InstancedMesh(orb,new T.MeshLambertMaterial({color:white}),13)
+  beads.frustumCulled=false
+  scene.add(beads)
   const cloud=new T.Group();scene.add(cloud)
   for(const [x,y,z,s] of [[-10,5.7,-7.4,.62],[7.7,6.2,-6.3,.68],[-12,2.5,4,.39],[12,1.5,5.4,.4]]){
-    for(let i=-1;i<=1;i++)prop(cloud,round,0xfffffa,x+i*s,y-(i? .22:0),z,s*1.19,s*(i?.68:1.04),s)
+    for(let i=-1;i<=1;i++)piece(round,0xfffffa,x+i*s,y-(i? .22:0),z,s*1.19,s*(i?.68:1.04),s)
   }
+  flush(cloud)
   // A paper kite with a contrasting spine and a tail of folded paper.
   const kite=new T.Group();scene.add(kite)
-  const face=prop(kite,cube,0xd32b4c,0,0,0,.88,.88,.042);face.rotation.z=pi/4
-  const patch=prop(kite,cube,gold,0,-.24,.035,.42,.42,.04);patch.rotation.z=pi/4
-  for(let i=0;i<6;i++)prop(kite,cube,i%2?teal:gold,.15*Math.sin(i),-.64-.2*i,0,.18,.19,.035).rotation.z=Math.sin(i)*.53
+  box(0xd32b4c,0,0,0,.88,.88,.042,0,0,pi/4)
+  box(gold,0,-.24,.035,.42,.42,.04,0,0,pi/4)
+  for(let i=0;i<6;i++)box(i%2?teal:gold,.15*Math.sin(i),-.64-.2*i,0,.18,.19,.035,0,0,Math.sin(i)*.53)
+  flush(kite)
   // In a galat universe the blue ghosts keep obeying our laws beside the odd ones.
   const ghost=(r:number)=>{
     const m=prop(scene,round,0x2a6df4,0,0,0,r,r,r)
@@ -401,10 +415,12 @@ export function buildVillage(scene:T.Scene){
     }
     if(lastG!==g){
       lastG=g
-      beads.forEach((dot,i)=>{
+      for(let i=0;i<beads.count;i++){
         const state=townMotion(g,model.airtime*(i+1)/14).cart
-        dot.position.set(-6.19+state.a*1.43,.91+state.height*1.43,3.06)
-      })
+        scratch.matrix.makeScale(.057,.057,.057).setPosition(-6.19+state.a*1.43,.91+state.height*1.43,3.06)
+        beads.setMatrixAt(i,scratch.matrix)
+      }
+      beads.instanceMatrix.needsUpdate=true
     }
     cloud.position.x=Math.sin(ambient*.26)*.68
     kite.position.set(8.7+Math.cos(ambient*.5)*.48,5+.26*Math.sin(ambient),.58)
