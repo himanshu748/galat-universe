@@ -27,9 +27,9 @@ export default function Offline({hi}:{hi:boolean}){
     }catch{change('error')}
   }
   return <div className="soloSave">
-    <button onClick={save} disabled={status==='busy'||status==='saved'}>{status==='saved'?t('Saved ✓','सहेजा गया ✓'):status==='busy'?t('Saving…','सहेज रहे हैं…'):t('Save solo labs offline','एकल प्रयोग ऑफ़लाइन सहेजें')}</button>
-    <a href="/galat-offline.html" download="Galat-Universe.html">{t('Download HTML','HTML डाउनलोड करें')} ↓</a>
-    {status==='saved'&&<small role="status">{t('Reopen this page offline for the solo labs and Reality Check. Live rooms need a connection.','ऑफ़लाइन एकल प्रयोग और वीडियो जाँच के लिए यही पेज खोलें। लाइव कक्षा के लिए कनेक्शन चाहिए।')}</small>}
-    {status==='error'&&<small role="alert">{t('Offline storage unavailable. Download the HTML file instead.','ऑफ़लाइन संग्रह उपलब्ध नहीं है। HTML फ़ाइल डाउनलोड करें।')}</small>}
+    <button onClick={save} disabled={status==='busy'||status==='saved'}>{status==='saved'?t('Saved ✓','सहेजा गया ✓'):status==='busy'?t('Saving…','सहेज रहे हैं…'):t('Save for use without internet','बिना इंटरनेट के लिए सहेजें')}</button>
+    <a href="/galat-offline.html" download="Galat-Universe.html">{t('Download as one file','एक फ़ाइल में डाउनलोड करें')} ↓</a>
+    {status==='saved'&&<small role="status">{t('Now this page opens without internet too. Only live classes need a connection.','अब यह पेज बिना इंटरनेट भी खुलेगा। कनेक्शन सिर्फ़ लाइव कक्षा के लिए चाहिए।')}</small>}
+    {status==='error'&&<small role="alert">{t('Couldn’t save it here. Download the file instead.','यहाँ नहीं सहेज पाए। फ़ाइल डाउनलोड करें।')}</small>}
   </div>
 }

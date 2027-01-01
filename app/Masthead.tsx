@@ -42,12 +42,12 @@ export default function Masthead({hi,language,view,online,openTown,townHref,home
       <summary className="menuButton" aria-controls="topNav"><Menu/><X/>{t('Menu','मेन्यू')}</summary>
     </details>
     <nav ref={nav} id="topNav" className="topNav" aria-label={t('Main','मुख्य')} onClick={close}>
-      <a href={view==='class'?'/#galat':'#galat'} aria-current={active('galat')}><Sparkles/>{t('My universe','मेरा यूनिवर्स')}</a>
-      {home?<button aria-current={active('lab')} onClick={home}><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</button>:<a href="/#lab"><FlaskConical/>{t('Solo lab','एकल प्रयोग')}</a>}
+      <a href={view==='class'?'/#galat':'#galat'} aria-current={active('galat')}><Sparkles/>{t('Try your idea','अपनी बात आज़माएँ')}</a>
+      {home?<button aria-current={active('lab')} onClick={home}><FlaskConical/>{t('Cart puzzle','ट्रॉली पहेली')}</button>:<a href="/#lab"><FlaskConical/>{t('Cart puzzle','ट्रॉली पहेली')}</a>}
       <div className="homeLinks">
-        {openTown?<button className="villageEntry" aria-current={active('map')} onClick={openTown}><Box/>{t('3D Navgaon','3D नवगाँव')}</button>:<a className={townHref?'villageEntry':undefined} href={townHref??'/#navgaon'}><Box/>{t('3D Navgaon','3D नवगाँव')}</a>}
-        <a href={view==='class'?'/#reality':'#reality'} aria-current={active('reality')}><ScanLine/>{t('Reality Check','वीडियो जाँच')}</a>
-        {online&&<a aria-current={active('class')} href="/classroom" onClick={view==='class'?e=>e.preventDefault():undefined}><UsersRound/>{t('Live classroom','लाइव कक्षा')}</a>}
+        {openTown?<button className="villageEntry" aria-current={active('map')} onClick={openTown}><Box/>{t('3D village','3D गाँव')}</button>:<a className={townHref?'villageEntry':undefined} href={townHref??'/#navgaon'}><Box/>{t('3D village','3D गाँव')}</a>}
+        <a href={view==='class'?'/#reality':'#reality'} aria-current={active('reality')}><ScanLine/>{t('Video check','वीडियो जाँच')}</a>
+        {online&&<a aria-current={active('class')} href="/classroom" onClick={view==='class'?e=>e.preventDefault():undefined}><UsersRound/>{t('For classrooms','कक्षा के लिए')}</a>}
       </div>
     </nav>
     <div className="languages"><button lang="en" aria-pressed={!hi} onClick={()=>language(false)}>English</button><button lang="hi" aria-pressed={hi} onClick={()=>language(true)}>हिंदी</button></div>

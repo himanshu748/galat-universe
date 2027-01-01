@@ -76,14 +76,14 @@ export default function Navgaon({hi,setting,go}:Props){
   },[setting,gravity])
   const values={cart:motion.airtime.toFixed(2)+' s',drop:motion.fall.toFixed(2)+' s',glide:'4.00 m'}
   const text={
-    cart:t('Ball airtime','गेंद का उड़ान समय'),
-    drop:t('Fall from 4.9 m','4.9 मी से गिरने का समय'),
-    glide:t('Frictionless travel in 2 s','बिना घर्षण 2 से में दूरी')}
+    cart:t('Ball stays in the air for','गेंद हवा में रहती है'),
+    drop:t('Two balls fall from a roof in','छत से दो गेंदें गिरने में'),
+    glide:t('How far a puck slides in 2 seconds','2 सेकंड में गोटी कितनी फिसली')}
   const question={
-    cart:t('When the cart brakes, what slows the ball?','ब्रेक लगाने पर गेंद को कौन धीमा करता है?'),
-    drop:t('Will doubling one mass change which lands first?','एक का द्रव्यमान दोगुना हो तो पहले कौन गिरेगा?'),
-    glide:t('Remove friction. How far does the puck go?','घर्षण हटाने पर गोटी कितनी दूर जाएगी?')}
-  const prompt=focus?question[focus]:t('Pick a landmark. Solve its experiment to earn a stamp.','स्थान चुनें और प्रयोग पूरा करके मुहर पाएँ।')
+    cart:t('A cart throws a ball and then brakes. Where does the ball land?','ट्रॉली गेंद उछालकर ब्रेक लगाती है। गेंद कहाँ गिरेगी?'),
+    drop:t('If one ball is twice as heavy, does it land first?','एक गेंद दोगुनी भारी हो तो क्या वह पहले गिरेगी?'),
+    glide:t('On perfectly smooth ground, does a puck ever stop?','एकदम चिकनी ज़मीन पर क्या गोटी कभी रुकेगी?')}
+  const prompt=focus?question[focus]:t('Solve all three experiments.','तीनों प्रयोग सुलझाएँ।')
   const rotate=(d:number)=>{ref.current.angle+=d;engine.current?.invalidate()}
   const zoom=(d:number)=>{ref.current.zoom=Math.max(.79,Math.min(1.72,ref.current.zoom+d));engine.current?.invalidate()}
   const reset=()=>select(null)
@@ -105,13 +105,14 @@ export default function Navgaon({hi,setting,go}:Props){
     }
   }
   return <div className="navgaon">
-    <div className="tourTop"><button onClick={()=>go(null)}>← {t('Guided lesson','पहला पाठ')}</button>
-    <button className="quizButton" aria-pressed={quiz} onClick={toggleQuiz}><Tara/>{quiz?t('End challenge','चुनौती बंद करें'):t('Gravity challenge','गुरुत्व चुनौती')}</button>
-    <button data-flat onClick={()=>{load(twoD);lowPower(!twoD);fail(false)}}>{twoD?t('Try 3D','3D आज़माएँ'):t('Use 2D map','2D नक्शा')}</button></div>
+    <div className="tourTop"><button onClick={()=>go(null)}>← {t('Cart puzzle','ट्रॉली पहेली')}</button>
+    <button className="quizButton" aria-pressed={quiz} onClick={toggleQuiz}><Tara/>{quiz?t('Stop the quiz','क्विज़ बंद करें'):t('Take the quiz','क्विज़ खेलें')}</button>
+    <button data-flat onClick={()=>{load(twoD);lowPower(!twoD);fail(false)}}>{twoD?t('Try 3D','3D आज़माएँ'):t('Flat map','सादा नक्शा')}</button></div>
     <div className="villageTitle">
-      <div><div className="eyebrow">{t('GALAT UNIVERSE   /   FIELD TRIP','गलत यूनिवर्स   /   भ्रमण')}</div>
-      <h1>{t('Welcome to Navgaon','नवगाँव में आपका स्वागत है')}</h1></div>
-      <div className="villageStamps" aria-live="polite"><span aria-hidden="true">✦</span> {saved.length} / 3 {t('stamps','मुहरें')}</div>
+      <div><div className="eyebrow">{t('3D VILLAGE','3D गाँव')}</div>
+      <h1>{t('Welcome to Navgaon','नवगाँव में आपका स्वागत है')}</h1>
+      <p>{t('A tiny village with three experiments about falling and moving.','एक छोटा गाँव, जिसमें गिरने और चलने के तीन प्रयोग हैं।')}</p></div>
+      <div className="villageStamps" aria-live="polite"><span aria-hidden="true">✦</span> {saved.length} / 3 {t('solved','सुलझे')}</div>
     </div>
     <div className="navGrid">
       <section className="townView">
@@ -127,10 +128,10 @@ export default function Navgaon({hi,setting,go}:Props){
           {!twoD&&loading&&<span className="modelLoader" role="status">{t('Building Navgaon…','नवगाँव बन रहा है…')}</span>}
           <div className="modelPins" key={String(twoD)} ref={labels} hidden={!!focus&&!paper}>
             {labs.map((lab,i)=><button key={lab} data-pin={lab} onClick={()=>select(lab)}>
-              <b>{saved.includes(lab)?'✓':'0'+(i+1)}</b><span>{lab==='cart'?t('Station','स्टेशन'):lesson(lab,hi).name}</span>
+              <b>{saved.includes(lab)?'✓':i+1}</b><span>{lab==='cart'?t('Station','स्टेशन'):lesson(lab,hi).name}</span>
             </button>)}
           </div>
-          {quiz&&<span className="challengeG">{['1×','1.25×','1.5×'][setting]} g</span>}
+          {quiz&&<span className="challengeG">{t('Gravity','गुरुत्व')} {['1×','1.25×','1.5×'][setting]}</span>}
           {!paper&&<div className="orbitBar">
             <button aria-label={t('Rotate left','बाएँ घुमाएँ')} onClick={()=>rotate(-.45)}>↶</button>
             <button aria-label={t('Rotate right','दाएँ घुमाएँ')} onClick={()=>rotate(.45)}>↷</button>
@@ -138,11 +139,11 @@ export default function Navgaon({hi,setting,go}:Props){
             <button aria-label={t('Zoom in','बड़ा करें')} onClick={()=>zoom(.2)}>+</button>
             <button onClick={reset}>{t('Reset','रीसेट')}</button>
           </div>}
-          {focus&&<div className="focusTitle"><button onClick={reset}>← {t('Town','गाँव')}</button><button data-enter={focus} onClick={()=>open(focus)}>{lesson(focus,hi).name} →</button></div>}
+          {focus&&<div className="focusTitle"><button onClick={reset}>← {t('Village','गाँव')}</button><button data-enter={focus} onClick={()=>open(focus)}>{lesson(focus,hi).name} →</button></div>}
         </div>
         <section className="panel">
           <div className="timeline"><button className="play" onClick={()=>{if(!playing&&seconds===2)seek(0);play(!playing)}}>{playing?t('Ⅱ Pause','Ⅱ रोकें'):t('▶ Play','▶ देखें')}</button>
-            <input type="range" min={0} max={2000} value={Math.round(seconds*1000)} aria-label={t('Town time','गाँव का समय')} onChange={e=>{play(false);seek(Number(e.target.value)/1000)}}/>
+            <input type="range" min={0} max={2000} value={Math.round(seconds*1000)} aria-label={t('Time','समय')} onChange={e=>{play(false);seek(Number(e.target.value)/1000)}}/>
             <span>{seconds.toFixed(2)} s</span>
           </div>
           {focus&&<div className="mapReadings" data-readout={focus}>{focus==='cart'?<>
@@ -152,30 +153,31 @@ export default function Navgaon({hi,setting,go}:Props){
           </>:focus==='drop'?<>
             <span>1 kg · <strong>{motion.balls.b.toFixed(2)} m</strong></span>
             <span>2 kg · <strong>{motion.balls.b.toFixed(2)} m</strong></span>
-            <span>{t('above ground','ज़मीन से ऊपर')}</span>
+            <span>{t('above the ground','ज़मीन से ऊपर')}</span>
           </>:<>
             <span>{t('Speed','चाल')} <strong>2 m/s</strong></span>
             <span>{t('Distance','दूरी')} <strong>{motion.puck.a.toFixed(2)} m</strong></span>
           </>}</div>}
-          <small>{failed?t('3D unavailable. All three labs work on this map.','3D नहीं चला। तीनों प्रयोग इस नक्शे पर उपलब्ध हैं।'):paper?t('Choose a stop to enter a lab.','प्रयोग के लिए एक स्थान चुनें।'):t('Drag to rotate · Select a pin to zoom in · One clock runs all three tests.','घुमाने के लिए खींचें · पास जाने के लिए पिन चुनें · तीनों प्रयोग एक घड़ी से चलते हैं।')}</small>
+          <small>{failed?t('3D doesn’t work here. You can do all three experiments from this map.','यहाँ 3D नहीं चला। तीनों प्रयोग इस नक्शे से कर सकते हैं।'):paper?t('Tap a place to do its experiment.','प्रयोग करने के लिए कोई जगह चुनें।'):t('Drag to turn the village. Tap a place to get closer.','गाँव घुमाने के लिए खींचें। पास जाने के लिए कोई जगह चुनें।')}</small>
         </section>
       </section>
       {quiz?<Scientist hi={hi} pose={pose} close={toggleQuiz}/>:<aside className="notebook townGuide">
-        <div className="eyebrow">{t('WORLD SETTINGS','गाँव के नियम')}</div>
-        <h2>{t('Town gravity','गाँव का गुरुत्व')}</h2>
-        <div className="gravitySwitch">{gravitySettings.map((g,i)=><button data-gravity={i} key={g} aria-pressed={setting===i} onClick={()=>jump(i)}>{['1×','1.25×','1.5×'][i]}</button>)}</div>
-        <p className="gNote">{gravity} m/s² · {setting===0?t('Earth gravity','पृथ्वी का गुरुत्व'):t('Stronger than Earth','पृथ्वी से अधिक')}</p>
+        <div className="eyebrow">{t('THREE EXPERIMENTS','तीन प्रयोग')}</div>
+        <h2>{t('Pick a place to start','शुरू करने के लिए जगह चुनें')}</h2>
         <div className="labRail">{labs.map((lab,i)=><button key={lab} data-spot={lab} onClick={()=>focus===lab?open(lab):select(lab)} aria-pressed={focus===lab}>
-          <b>{saved.includes(lab)?'✓':'0'+(i+1)}</b>
+          <b>{saved.includes(lab)?'✓':i+1}</b>
           <span>{lesson(lab,hi).name}<small>{text[lab]}</small></span>
           <strong>{values[lab]}</strong>
         </button>)}</div>
         <p className="mapQuestion">{prompt}</p>
-        <button className="primary" onClick={()=>open(focus??labs.find(x=>!saved.includes(x))??'cart')}>{focus?t('Enter lab','प्रयोग करें'):saved.length===3?t('Play again','फिर खेलें'):t('Next experiment','अगला प्रयोग')} →</button>
+        <button className="primary" onClick={()=>open(focus??labs.find(x=>!saved.includes(x))??'cart')}>{focus?t('Do this experiment','यह प्रयोग करें'):saved.length===3?t('Play again','फिर खेलें'):saved.length?t('Start the next experiment','अगला प्रयोग शुरू करें'):t('Start the first experiment','पहला प्रयोग शुरू करें')} →</button>
+        <h3>{t('Change gravity','गुरुत्व बदलें')}</h3>
+        <div className="gravitySwitch">{gravitySettings.map((g,i)=><button data-gravity={i} key={g} aria-pressed={setting===i} onClick={()=>jump(i)}>{[t('Normal','सामान्य'),t('Stronger','ज़्यादा'),t('Strongest','सबसे ज़्यादा')][i]}</button>)}</div>
+        <p className="gNote">{setting===0?t('Normal, like on Earth','सामान्य, पृथ्वी जैसा'):t('Things are pulled down harder than on Earth','चीज़ें पृथ्वी से ज़्यादा ज़ोर से नीचे खिंचती हैं')}</p>
       </aside>}
     </div>
-    <footer><span>{t('Simulations · Separate scales · Each test holds its final position','सिमुलेशन · अलग पैमाने · हर प्रयोग आखिरी स्थान पर रुकता है')}</span>
-      <button onClick={()=>{challenge(false);clearTown();save([]);reset();jump(0)}}>{t('Clear town progress','गाँव की प्रगति मिटाएँ')} ↻</button>
+    <footer><span>{t('Computer models, not to the same scale','कंप्यूटर मॉडल, अलग-अलग पैमाने पर')}</span>
+      <button onClick={()=>{challenge(false);clearTown();save([]);reset();jump(0)}}>{t('Start over','फिर से शुरू करें')} ↻</button>
     </footer>
   </div>
 }

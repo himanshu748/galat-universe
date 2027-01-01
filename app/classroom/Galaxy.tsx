@@ -3,7 +3,7 @@ export default function Galaxy({counts,title,hi}:{counts:number[],title:string,h
   const total=counts[0]+counts[1]
   const id=useId()
   return <figure className="galaxy">
-    <figcaption>{title} <span>{total} {hi?'मत':'votes'}</span></figcaption>
+    <figcaption>{title} <span>{total} {hi?'वोट':'votes'}</span></figcaption>
     <svg viewBox="0 0 440 156" aria-hidden="true">
       {Array.from({length:72},(_,i)=><circle key={i} cx={(31*i*i+61)%439} cy={(48*i+13*i*i)%153} r={i%6===0?1.7:.78} fill="#f8eaca" opacity={.28+.17*(i%4)}/>)}
       <ellipse cx="220" cy="77" rx="207" ry="49" fill="none" stroke="#729394" strokeDasharray="3 5" transform="rotate(-7 220 77)"/>

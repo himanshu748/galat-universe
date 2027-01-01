@@ -56,7 +56,7 @@ test('offline town challenges, shared gravity, 3 experiments and reset',async({p
  await page.locator('.townLink').click()
  await page.locator('[data-pin=drop]').click()
  await page.locator('[data-enter=drop]').click()
- await expect(page.locator('h1')).toContainText('ball lands')
+ await expect(page.locator('h1')).toContainText('Which ball lands first?')
  await page.locator('.idea.a').click()
  await page.locator('.test').first().click()
  await expect(page.locator('.readings b')).toContainText('0.00')

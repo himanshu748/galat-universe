@@ -27,7 +27,7 @@ function Street({yard,mode,p,hi,gravity}:{yard:boolean,mode:Mode,p:number,hi:boo
       {i===1&&<><circle cx={x} cy={y(d.b)} r="23" fill="none" stroke="#c54216" strokeWidth="5"/>
         <circle cx={x} cy={y(d.a)} r="15" fill="#1859cd" stroke="white" strokeWidth="3"/></>}
       <text x={x} y="380" textAnchor="middle" fontSize="25" fill="#15333a" fontWeight="bold">{i?d.mass:1} kg</text>
-    </g>)}<text x="430" y="421" fontSize="21" textAnchor="middle">{d.h} m · {hi?'वायु प्रतिरोध शून्य':'No air resistance'}</text></>:
+    </g>)}<text x="430" y="421" fontSize="21" textAnchor="middle">{d.h} m · {hi?'हवा नहीं है':'No air'}</text></>:
     <><rect y="296" width="860" height="147" fill={mode==='split'?'#b4dfdf':'#eabe81'}/>
     {[0,1,2,3,4].map(i=><g key={i}><path d={'M'+(90+170*i)+' 307v87'} stroke="white" strokeWidth="4"/><text x={90+170*i} y="427" textAnchor="middle" fontSize="22">{i} m</text></g>)}
     <path d="M29 344H830" stroke="white" strokeWidth="3" strokeDasharray="10 12"/>
@@ -61,14 +61,14 @@ export default function LabBoard({lab,mode,hi,gravity=9.8}:{lab:Lab,mode:Mode,hi
   const a=times?d.ta:puck?g.a:s.a, b=times?d.tb:puck?g.b:s.b
   const elapsed=times?d.t:puck?g.t:s.t
   return <section className="board classBoard">
-    <div className="scene-top"><b>{info.name}</b><span>{mode==='base'?t('First observation','पहला अवलोकन'):info[mode]}</span></div>
+    <div className="scene-top"><b>{info.name}</b><span>{mode==='base'?t('What we see first','पहले यह दिखता है'):info[mode]}</span></div>
     {lab==='cart'?<Scene trial={trial} progress={p} hi={hi} gravity={gravity}/>:<Street yard={times} mode={mode} p={p} hi={hi} gravity={gravity}/>}
     <div className="panel">
       <div className="timeline"><button className="play" onClick={()=>setRun(v=>v+1)}>↻ {t('Replay','फिर देखें')}</button>
         <input type="range" min="0" max="1000" value={Math.round(p*1000)} aria-label={t('Time','समय')} onChange={e=>{setRun(0);setP(Number(e.target.value)/1000)}}/>
         <span>{elapsed.toFixed(2)} {t('s','से')}</span></div>
-      <div className="readings"><span><i className="dot"/>A · {a.toFixed(2)} {u}</span><span><i className="ring"/>B · {b.toFixed(2)} {u}</span><span>{t('Gap','अंतर')} <b>{Math.abs(b-a).toFixed(2)} {u}</b></span></div>
-      <small>{times?t('Predicted landing times for the right ball. Drag the slider to inspect each fall.','दाईं गेंद के गिरने के अनुमानित समय। स्लाइडर से जाँचें।'):t('Simulated positions · No air resistance','अनुमानित स्थान · हवा का प्रतिरोध नहीं')}</small>
+      <div className="readings"><span><i className="dot"/>A · {a.toFixed(2)} {u}</span><span><i className="ring"/>B · {b.toFixed(2)} {u}</span><span>{t('Difference','अंतर')} <b>{Math.abs(b-a).toFixed(2)} {u}</b></span></div>
+      <small>{times?t('How long the ball on the right takes to land, by each guess. Drag the slider to look closely.','हर अंदाज़े के हिसाब से दाईं गेंद कितनी देर में गिरेगी। ध्यान से देखने के लिए स्लाइडर खींचें।'):t('Computer model · No air to slow things down','कंप्यूटर मॉडल · हवा का असर नहीं')}</small>
     </div>
   </section>
 }

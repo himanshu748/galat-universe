@@ -69,3 +69,9 @@
 .verdict p strong{color:var(--ink)}
 .verdict a{margin-left:auto;font-weight:700;font-size:15px}
 @media(max-width:860px){.case{grid-template-columns:1fr;gap:16px}.verdict a{margin-left:0}.verdict .primary,.verdict button:not(.primary){flex:1 1 100%;justify-content:center}.paper{margin-top:28px}.heard{min-height:0}}
+
+.workings{max-width:960px;margin:14px auto 0;font-size:14.5px}
+.workings summary{cursor:pointer;text-align:center;font-weight:650;padding:10px;min-height:44px}
+.workings ul{padding-left:20px;margin:8px 0}
+.workings li{margin-bottom:6px}
+@media(max-width:860px){.galat .townView{scroll-margin-top:10px}.galat[data-start] .lawbook{order:-1}}

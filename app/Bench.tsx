@@ -14,10 +14,10 @@ export default function Bench({frame,brake,hi}:{frame:number,brake:boolean,hi:bo
     <rect width="1120" height="430" fill="url(#gridPaper)"/>
     <g transform="translate(35 36)" fill="#284950">
       <rect width="238" height="48" fill="#fff9e9" rx="5" stroke="#6c8880" strokeWidth="2"/>
-      <text x="119" y="32" fontFamily="monospace" textAnchor="middle" fontWeight="bold" fontSize="22">{hi?'नवगाँव  /  लैब 01':'NAVGAON  /  LAB 01'}</text>
+      <text x="119" y="32" fontFamily="monospace" textAnchor="middle" fontWeight="bold" fontSize="22">{hi?'नवगाँव':'NAVGAON'}</text>
     </g>
     <g fill="#648882" opacity=".6"><path d="M940 45h68l-12 -12 29 16-29 17 12-13h-68z"/>
-      <text x="962" y="92" fontSize="21">{hi?'गति':'motion'}</text></g>
+      <text x="962" y="92" fontSize="21">{hi?'इधर':'this way'}</text></g>
     <rect y="436" width="1120" height="124" fill="#b27447"/>
     <path d="M0 448h1120M0 545h1120" stroke="#704833" strokeWidth="5" opacity=".55"/>
     <path d="M0 437h1120" stroke="#193d40" strokeWidth="8"/>

@@ -197,7 +197,10 @@ footer button{text-decoration:underline;padding:10px 0}
 .rc td,.rc th{padding:8px 12px;white-space:nowrap;border-bottom:1px solid var(--line)}
 .rc tr.active{background:#fff0c8}
 .rcGuide{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
-.rcGuide summary{cursor:pointer;color:var(--jade);font-weight:650}
+.rcGuide summary,.rcSettings summary,.rcTable summary{cursor:pointer;color:var(--jade);font-weight:650}
+.rc caption{max-width:min(100%,74vw)}
+.rcSettings{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.rcTable>.scene-top{justify-content:flex-end}
 .rcGuide li{margin-bottom:10px;max-width:850px}
 @media(max-width:860px){
  .rc .workspace{display:flex;flex-direction:column}.rc .workspace>*{width:100%}
@@ -287,7 +290,7 @@ footer button{text-decoration:underline;padding:10px 0}
  .focusTitle{left:8px;top:8px}
  .villageTitle{margin:0 0 12px;display:block;position:relative}
  .villageTitle h1{font-size:clamp(26px,7vw,34px);padding-top:10px}
- .villageStamps{position:absolute;top:-7px;right:0;font-size:10px;padding:4px 7px}
+ .villageStamps{position:absolute;top:3px;right:0;font-size:10px;padding:4px 7px}
  .villageStamps span{font-size:13px}.townView .panel{padding:10px 13px}
  .townView small{font-size:12px}.townGuide h2{font-size:27px}
  .townGuide .eyebrow{display:none}.townGuide{padding-top:5px}

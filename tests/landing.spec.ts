@@ -21,14 +21,10 @@ test('each landmark opens its experiment with saved gravity and the logo returns
     await expect(page.locator('.landing')).toBeVisible()
   }
 })
-test('braking splits the predictions, the video lab returns to the lesson, and history works',async({page})=>{
-  await page.emulateMedia({reducedMotion:'no-preference'})
+test('the three steps explain the page, the video check returns to the lesson, and history works',async({page})=>{
   await page.goto(base)
-  await page.locator('.trialButtons button').last().click()
-  await expect(page.locator('.quickTest [role=status]')).toContainText('In flight')
-  await expect(page.locator('.quickTest [role=status]')).toContainText('1.5 m')
-  await expect(page.locator('.quickScene svg')).toContainText('1.5 m')
-  await page.locator('.quickTest a').click()
+  await expect(page.locator('.threeSteps li')).toHaveText([/Say your idea/,/Watch it happen/,/Find out the truth/])
+  await page.locator('.portal[href="#reality"]').click()
   await expect(page.locator('.rcNotice')).toBeVisible()
   await page.locator('.tourTop a').click()
   await expect(page.locator('.townLink')).toBeVisible()
@@ -133,8 +129,6 @@ test('phones load one small village and defer lower artwork until scrolling',asy
   expect(images).toEqual(['/village-840.webp'])
   await page.locator('.portals').scrollIntoViewIfNeeded()
   await expect.poll(()=>images).toContain('/portals.webp')
-  await page.locator('.quickScene').scrollIntoViewIfNeeded()
-  await expect.poll(()=>images).toContain('/station.webp')
 })
 
 test('a page left open across a deploy picks up the new version by itself',async({page})=>{

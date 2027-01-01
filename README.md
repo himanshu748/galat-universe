@@ -18,12 +18,12 @@ It is built for a teacher with one projector and learners with whatever phones t
 
 | | |
 |---|---|
-| **My universe** | Turn up to three everyday wrong ideas into laws. Eight universes, each with its own link, village scene and front page you can save as a picture. |
+| **Try your idea** | Turn up to three everyday wrong ideas into laws. Eight universes, each with its own link, village scene and front page you can save as a picture. |
 | **Trial** | See who believed it before you, where the law contradicts itself and the experiment that settled it. Then keep your law or change your mind. |
-| **Solo lab** | Two theories explain the same catch. Find the test that tells them apart. |
-| **3D Navgaon** | One clock and one gravity setting run three experiments. |
-| **Reality Check** | Track a ball frame by frame in your own video. The clip never leaves your device. |
-| **Live classroom** | Join by QR code, vote in private, test together, vote again, see how many changed. |
+| **Cart puzzle** | Two theories explain the same catch. Find the test that tells them apart. |
+| **3D village** | One clock and one gravity setting run three experiments. |
+| **Video check** | Track a ball frame by frame in your own video. The clip never leaves your device. |
+| **For classrooms** | Join by QR code, vote in private, test together, vote again, see how many changed. |
 | **Practice class** | The same classroom with 11 labelled, simulated learners. No account needed. |
 
 ## How it uses AWS Amplify

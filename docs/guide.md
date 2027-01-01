@@ -30,9 +30,9 @@ Open [the classroom](http://127.0.0.1:34765/classroom), [the homepage](http://12
 
 Open [the interactive town](http://127.0.0.1:34765/#navgaon) or open `out/Navgaon-3D.html` directly after building. The [teacher walkthrough](navgaon.md) explains each experiment. Three.js renders an original miniature village. Use the illustrated 2D alternative on low-power devices. The same shared clock and three gravity presets drive both views. Stamps are browser-local. Dr Tara is a written bilingual guide with three prediction questions, with no external AI calls.
 
-The town opens from the homepage or guided lesson. Focus a place and use Enter lab to test competing explanations. Return via the 3D Navgaon link to see your progress. Refreshing a lab challenge preserves its preset. The map challenge and stamp count are independent of live classroom voting.
+The town opens from the homepage or the cart puzzle. Focus a place and use **Do this experiment** to test competing explanations. Return via the 3D village link to see your progress. Refreshing a lab challenge preserves its preset. The map challenge and stamp count are independent of live classroom voting.
 
-## Reality Check
+## Video check
 
 Open [the video lab](http://127.0.0.1:34765/#reality). Compare the two pre-marked synthetic examples or import a clip to calibrate, mark, compare and export measurements. The [field guide](reality-check.md) includes the calibration procedure, assumptions, uncertainty calculation and a recording checklist. A silent synthetic MP4 is included for testing the importer. No real-world results have been recorded.
 
@@ -42,7 +42,7 @@ After building, run `npm run classroom:lan` only on a trusted private network. I
 
 ## Solo and offline
 
-Use **Explore Navgaon** under the guided lesson to visit the courtyard or cricket lane. The town has three gravity settings. Challenge links encode the lab and preset, without the answer. Running `npm run offline` builds `out/Galat-Universe.html`. Open it in a JavaScript-enabled browser. The offline edition copies a fragment that can be appended to another copy of the file. Multiplayer requires a server. Use **Save solo labs offline** over HTTPS or on loopback to cache the single-file edition. Reopening the home page without a connection loads that edition, including Reality Check. Browser storage can be cleared or evicted. Keep a downloaded copy for longer-term use.
+Use **Visit the 3D village** under the cart puzzle to visit the courtyard or cricket lane. The town has three gravity settings. Challenge links encode the lab and preset, without the answer. Running `npm run offline` builds `out/Galat-Universe.html`. Open it in a JavaScript-enabled browser. The offline edition copies a fragment that can be appended to another copy of the file. Multiplayer requires a server. Use **Save for use without internet** over HTTPS or on loopback to cache the single-file edition. Reopening the home page without a connection loads that edition, including the video check. Browser storage can be cleared or evicted. Keep a downloaded copy for longer-term use.
 
 ## Verify
 

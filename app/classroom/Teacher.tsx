@@ -101,25 +101,25 @@ export default function Teacher({hi,create,previous,returning}:Props){
   }
   return <section className="notebook teacher">
     <div className="teacherTitle"><div className="eyebrow"><Presentation/>{t('Teacher','शिक्षक')}</div>{state==='signed'&&<Logout hi={hi}/>}</div>
-    <h2>{state==='signed'&&rooms.length?t('Your classrooms','आपकी कक्षाएँ'):t('Host a class','कक्षा शुरू करें')}</h2>
+    <h2>{state==='signed'&&rooms.length?t('Your classes','आपकी कक्षाएँ'):t('Teach your own class','अपनी कक्षा चलाएँ')}</h2>
     {state==='signed'?<>
       <small className="teacherId">{email}</small>
-      {rooms.length===0&&<p>{t('Your classes last 90 minutes. Sign in on another device to resume.','कक्षा 90 मिनट तक चलेगी। दूसरे डिवाइस पर साइन इन करके इसे जारी रखें।')}</p>}
+      {rooms.length===0&&<p>{t('A class stays open for 90 minutes. You can carry on from another device if you sign in there.','कक्षा 90 मिनट तक खुली रहती है। दूसरे डिवाइस पर साइन इन करके भी जारी रख सकते हैं।')}</p>}
       {rooms.map(r=><a className="resumeRoom" key={r.room} href={'#host='+r.room}><span>{lesson(r.lab,hi).name}
         <small>{t('Round','दौर')} {r.round} · {t('Ends','समाप्ति')} {new Date(r.expires).toLocaleTimeString(hi?'hi-IN':'en-IN',{hour:'2-digit',minute:'2-digit'})}</small></span><ArrowUpRight size={20}/></a>)}
-      {rooms.length<3?create:<small>{t('End a class to open another.','नई कक्षा के लिए पुरानी कक्षा समाप्त करें।')}</small>}
+      {rooms.length<3?create:<small>{t('End a class to start another.','नई कक्षा के लिए पुरानी कक्षा समाप्त करें।')}</small>}
     </>:<>
-      <p>{t('Lead up to 60 learners through three experiments. Each classroom lasts 90 minutes.','तीन प्रयोग, 60 तक विद्यार्थी। हर कक्षा 90 मिनट तक चलती है।')}</p>
-      {state==='demo'?<>{create}{previous&&<a href={'#host='+previous}>{t('Resume my room','मेरी कक्षा में लौटें')} →</a>}</>:
+      <p>{t('For up to 60 students, with three ready experiments. A class stays open for 90 minutes.','60 तक विद्यार्थियों के लिए, तीन तैयार प्रयोगों के साथ। कक्षा 90 मिनट तक खुली रहती है।')}</p>
+      {state==='demo'?<>{create}{previous&&<a href={'#host='+previous}>{t('Back to my class','मेरी कक्षा में लौटें')} →</a>}</>:
        state==='offline'?<><small role="alert">{alerts.offline}</small><button className="primary" onClick={refresh}>{t('Retry','फिर प्रयास करें')}</button></>:
-       <><button className="primary" data-auth="login" disabled={state==='loading'} onClick={()=>open()}>{t('Sign in to host','साइन इन करें')} <ArrowRight size={19}/></button>
+       <><button className="primary" data-auth="login" disabled={state==='loading'} onClick={()=>open()}>{t('Sign in to start','शुरू करने के लिए साइन इन करें')} <ArrowRight size={19}/></button>
          <button className="textBtn" data-auth="register" onClick={()=>open('register')}>{labels.register}</button></>}
     </>}
     <dialog className="authDialog" aria-labelledby="auth-title" ref={dialog} onClose={()=>{secret('');notice('')}}>
-      <div className="teacherTitle"><div className="eyebrow"><BookOpenCheck/>{t('Teacher access','शिक्षक प्रवेश')}</div>
+      <div className="teacherTitle"><div className="eyebrow"><BookOpenCheck/>{t('For teachers','शिक्षकों के लिए')}</div>
         <button className="xBtn" aria-label={t('Close','बंद करें')} onClick={()=>dialog.current?.close()}><X size={20}/></button></div>
       <h2 id="auth-title">{labels[mode]}</h2>
-      {mode==='register'&&<p>{t('Verify your email to host. Learners join without accounts.','कक्षा बनाने के लिए ईमेल की पुष्टि करें। विद्यार्थियों को खाते की ज़रूरत नहीं है।')}</p>}
+      {mode==='register'&&<p>{t('We send you an email to check it’s you. Your students don’t need accounts.','हम पुष्टि के लिए एक ईमेल भेजेंगे। विद्यार्थियों को खाता नहीं चाहिए।')}</p>}
       {message&&<div className="authNotice" role="status">{alerts[message]||alerts.offline}</div>}
       <form onSubmit={e=>{e.preventDefault();void submit()}}>
         {mode!=='reset'&&<label>{t('Email','ईमेल')}<input name="email" type="email" required maxLength={254} autoComplete="username" value={email} onChange={e=>write(e.target.value)}/></label>}

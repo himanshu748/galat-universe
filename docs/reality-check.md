@@ -1,11 +1,11 @@
-# Reality Check · Field guide
+# Video check · Field guide
 
-Open **Reality Check** at the top of the guided lab. From a classroom, choose the station and hit the brakes after the first reveal. The teacher can open Reality Check in a separate tab while the room stays available. Project that tab for the class. No video or measurements are transmitted to students.
+Open **Video check** in the menu. From a classroom, choose the station and hit the brakes after the first reveal. The teacher can open it in a separate tab while the room stays available. Project that tab for the class. No video or measurements are transmitted to students.
 
 ## One-minute walkthrough
 
-1. Choose **Steady cart**. Reveal both predictions. The two paths coincide, so the experiment cannot distinguish the rules.
-2. Choose **Braking cart** and reveal again. Select F18, then **Inspect the clearest frame**. The gap between model predictions reaches 1.5 m at F42. Look at how this compares with the estimated tolerance.
+1. Choose **Cart keeps going**. Reveal both predictions. The two paths coincide, so the experiment cannot distinguish the rules.
+2. Choose **Cart brakes** and reveal again. Open **All the measurements**, select frame 18, then **Show me the clearest moment**. The gap between model predictions reaches 1.5 m at frame 42. Look at how this compares with the estimated tolerance.
 3. Switch back to the room and open the second vote. Ask what force would have to act on the ball to make it slow down with the cart.
 
 Both examples are simulated. They teach the comparison method. They provide no independent evidence for a physical law.
@@ -14,9 +14,9 @@ Both examples are simulated. They teach the comparison method. They provide no i
 
 The clip in tests/fixtures/practice.mp4 is a silent, explicitly labeled synthetic example rendered from our own illustration. Regenerate it from the project with `npm run offline` and `node scripts/fixture.mjs` using Chrome and ffmpeg. Rehearsal requires no camera or network.
 
-* Use **Open video**. Choose 30 fps, 100 cm and a plausible marking error in original pixels. At F0 mark the 0 m and 1 m ruler ticks, then the white target in the middle of the cart.
+* Use **Use my video**. Under **Settings**, choose 30 pictures a second, 100 cm and a plausible marking error in original pixels. At F0 mark the 0 m and 1 m ruler ticks, then the white target in the middle of the cart.
 * Advance to F12. Mark the same white target and then the centre of the yellow ball. This defines the initial offset between the ball and the tracked feature.
-* At F18, F24, F30, F36 and F42 mark the cart and then the ball. **Find both markers** uses the release image as a template. Check both circles carefully before accepting them. If either is off, mark both manually. Undo works one point at a time.
+* At F18, F24, F30, F36 and F42 mark the cart and then the ball. **Find them for me** uses the release image as a template. Check both circles carefully before accepting them. If either is off, mark both manually. Undo works one point at a time.
 * Reveal the predictions. Select a row to inspect a frame. Export the data as JSON. The report identifies an imported file as local-video. This denotes its input channel only. If you imported the practice clip, the resulting data are still synthetic.
 
 ## Recording an independent trial

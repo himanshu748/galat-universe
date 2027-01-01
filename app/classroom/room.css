@@ -48,7 +48,7 @@ a.logo{color:var(--ink);text-decoration:none}
  .invite{gap:14px;padding:12px;align-items:flex-start}
  .invite h2{font-size:21px}.invite p{font-size:13px}
  .invite .play,.invite a{font-size:13px}
- .qr svg{width:122px;height:122px}
+ .qr>svg{width:122px;height:122px}
  .double{grid-template-columns:1fr}
  .double .galaxy svg{max-height:86px}
  .galaxy{padding:12px 14px}

@@ -16,10 +16,11 @@ test('from guided lesson to visible model check, control and Hindi replay',async
   await expect(page.locator('tbody tr')).toHaveCount(5)
   await noOverflow(page)
   await page.screenshot({path:info.outputPath('rc-brake.png'),fullPage:true})
+  await page.locator('.rcTable summary').click()
   await page.locator('tbody button').first().click()
-  await expect(page.locator('output')).toContainText('F18')
+  await expect(page.locator('output')).toContainText('Frame 18 ')
   await page.locator('.rcBest').click()
-  await expect(page.locator('output')).toContainText('F42')
+  await expect(page.locator('output')).toContainText('Frame 42 ')
   await expect(page.locator('.rcGap')).toHaveAttribute('data-separated','true')
   await page.locator('.rcSources button').nth(1).click()
   await page.locator('.rcNotes .primary').click()
@@ -50,7 +51,7 @@ test('mark a synthetic MP4 file offline, compare and export without sending its 
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(el,frame)
       el.dispatchEvent(new Event('input',{bubbles:true}))
     },frame)
-    await expect(page.locator('output')).toContainText('F'+frame+' ')
+    await expect(page.locator('output')).toContainText('Frame '+frame+' ')
     await expect(page.locator('.rcStage')).toHaveClass(/marking/)
     await expect.poll(()=>page.locator('video').evaluate(v=>(v as HTMLVideoElement).currentTime)).toBeCloseTo(frame/30,3)
   }
@@ -62,16 +63,17 @@ test('mark a synthetic MP4 file offline, compare and export without sending its 
     await seek(f)
     if(f===36||f===42){
       await page.locator('[data-find]').click()
-      await expect(page.getByText('Use both marks',{exact:true})).toBeVisible()
+      await expect(page.getByText('Yes, use them',{exact:true})).toBeVisible()
       if(f===36){
-        await page.getByText('Mark manually',{exact:true}).click()
+        await page.getByText('Mark them myself',{exact:true}).click()
         await mark(cx,403);await mark(x,y)
-      }else await page.getByText('Use both marks',{exact:true}).click()
+      }else await page.getByText('Yes, use them',{exact:true}).click()
     }else{await mark(cx,403);await mark(x,y)}
   }
   await page.locator('.rcNotes .primary').click()
   await expect(page.locator('[data-verdict]')).toHaveAttribute('data-verdict','a')
   await page.screenshot({path:info.outputPath('rc-file.png'),fullPage:true})
+  await page.locator('.rcTable summary').click()
   const [file]=await Promise.all([page.waitForEvent('download'),page.locator('.rcTable .scene-top button').click()])
   const raw=await readFile(await file.path(),'utf8')
   expect(raw).not.toContain('practice.mp4')
@@ -94,7 +96,7 @@ test('invalid media can be removed and the simulation restored',async({page})=>{
   await page.locator('.rcRemove').click()
   await expect(page.locator('.rcNotice')).toContainText('Simulated')
 })
-test('save offline edition, disconnect completely and revisit the Reality Check link',async({page,context})=>{
+test('save offline edition, disconnect completely and revisit the video check link',async({page,context})=>{
   await page.goto(url+'#reality')
   await page.locator('.soloSave button').click()
   await expect(page.locator('.soloSave [role=status]')).toBeVisible({timeout:15000})

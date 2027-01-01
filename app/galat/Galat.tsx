@@ -24,6 +24,8 @@ function Diagram({m,world,view}:{m:Motion,world:World,view:string}){
 export default function Galat({hi,world,online}:{hi:boolean,world:World,online:boolean}){
   const t=(en:string,hn:string)=>hi?hn:en
   const total=count(world)
+  // With no idea yet the question comes first on a phone. After that, the village does.
+  const [start]=useState(()=>!count(world)&&!spoken.text)
   const [focus,look]=useState<Belief|null>(()=>beliefs.find(b=>world[b])??null)
   const [sentence,write]=useState('')
   const [reply,answer]=useState('')
@@ -82,15 +84,16 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
     show(on?b:beliefs.find(k=>next[k])??null)
     if(playing)seek(0)
     go(next)
+    if(on&&matchMedia('(max-width: 860px)').matches)view.current?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
   }
   function listen(text=sentence){
     const heard=hear(text)
-    if(!heard){answer(t('I can’t turn that into a law yet. Pick the closest one below.','इससे अभी नियम नहीं बना पाया। नीचे से सबसे मिलता-जुलता चुनें।'));return}
+    if(!heard){answer(t('Sorry, I can’t turn that into a law. Tap the closest idea below.','माफ़ कीजिए, इससे नियम नहीं बना। नीचे से सबसे मिलती-जुलती बात चुनें।'));return}
     if(heard.right){
-      answer(t('That is how our universe already works. Switch on the opposite below and see what breaks.','हमारा यूनिवर्स ऐसे ही चलता है। नीचे इसका उल्टा चुनें और देखें क्या बिगड़ता है।'))
+      answer(t('You are right, real life works that way. Tap the opposite idea below to see what would go wrong.','आप सही हैं, असल में ऐसा ही होता है। नीचे उल्टी बात चुनें और देखें क्या गड़बड़ होती।'))
       show(heard.belief);return
     }
-    answer(t('Done. That is now the law in Navgaon.','हो गया। नवगाँव में अब यही नियम है।'))
+    answer(t('Done. That is now the law in this village.','हो गया। इस गाँव में अब यही नियम है।'))
     set(heard.belief,true)
   }
   async function save(){
@@ -102,13 +105,13 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
       }
       const link=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:file.name})
       link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000)
-      say(t('Front page saved.','पहला पन्ना सहेजा गया।'))
+      say(t('Newspaper saved.','अख़बार सहेजा गया।'))
     }catch{say(t('Couldn’t make the picture. Take a screenshot instead.','तस्वीर नहीं बनी। स्क्रीनशॉट ले लें।'))}
   }
   async function share(){
     const link=location.protocol==='file:'?location.hash:location.href
-    try{await navigator.clipboard.writeText(link);say(t('Link copied. It opens this exact universe.','लिंक कॉपी हुआ। इससे यही यूनिवर्स खुलेगा।'))}
-    catch{window.prompt(t('Copy this universe','यह यूनिवर्स कॉपी करें'),link)}
+    try{await navigator.clipboard.writeText(link);say(t('Link copied. Your friend will see the same village.','लिंक कॉपी हुआ। दोस्त को यही गाँव दिखेगा।'))}
+    catch{window.prompt(t('Copy this link','यह लिंक कॉपी करें'),link)}
   }
   async function rule(b:Belief,changed:boolean){
     decide(old=>({...old,[b]:changed?'changed':'kept'}))
@@ -123,24 +126,24 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
   const [lead,...rest]=frontPage(world,hi)
   const unit=t('m','मी')
   const rows:Record<Belief,[string,number,number]>={
-    carry:[t('Ball from launch point','गेंद की दूरी'),m.ball.odd,m.ball.real],
-    heavy:[t('2 kg ball above ground','2 किलो गेंद की ऊँचाई'),m.two.odd,m.two.real],
-    fade:[t('Puck distance','गोटी की दूरी'),m.puck.odd,m.puck.real]
+    carry:[t('How far the ball went','गेंद कितनी आगे गई'),m.ball.odd,m.ball.real],
+    heavy:[t('Height of the heavy ball','भारी गेंद की ऊँचाई'),m.two.odd,m.two.real],
+    fade:[t('How far the puck slid','गोटी कितनी दूर गई'),m.puck.odd,m.puck.real]
   }
-  return <div className="galat">
+  return <div className="galat" data-start={start?"":undefined}>
     <section className="galatTitle">
-      <div className="eyebrow">{t('YOUR UNIVERSE','आपका यूनिवर्स')}</div>
-      <h1>{t('Make your wrong answer the law','अपने ग़लत जवाब को नियम बनाएँ')}</h1>
-      <p>{t('Say what you believe about moving or falling things. Navgaon will obey you, whatever it costs.','चलती या गिरती चीज़ों के बारे में जो आप मानते हैं, बताइए। नवगाँव वही मानेगा, चाहे जो हो जाए।')}</p>
+      <div className="eyebrow">{t('YOUR VILLAGE','आपका गाँव')}</div>
+      <h1>{t('What if your idea were true?','अगर आपकी बात सच होती?')}</h1>
+      <p>{t('Pick an idea about how things fall or move. This village will follow it, right or wrong.','चीज़ें कैसे गिरती या चलती हैं, इस पर एक बात चुनें। यह गाँव वही मानेगा, सही हो या ग़लत।')}</p>
     </section>
     <div className="navGrid">
       <section className="townView">
         <div ref={view} className="modelView galatSky" data-odd={total}>
-          {failed?<>{stills&&<img className="galatStill" src={still(focus&&world[focus]?focus:null)} onError={()=>dropStill(true)} alt={t('Navgaon village, running on your laws','आपके नियमों से चलता नवगाँव')}/>}<Diagram m={m} world={world} view={stills&&focus?{carry:'20 10 680 135',heavy:'150 140 400 155',fade:'20 370 680 60'}[focus]:'0 0 720 440'}/></>:<canvas ref={canvas} aria-label={t('3D village running on your laws. Drag to rotate.','आपके नियमों से चलता 3D गाँव। घुमाने के लिए खींचें।')}/>}
+          {failed?<>{stills&&<img className="galatStill" src={still(focus&&world[focus]?focus:null)} onError={()=>dropStill(true)} alt={t('The village, following your idea','आपकी बात मानता गाँव')}/>}<Diagram m={m} world={world} view={stills&&focus?{carry:'20 10 680 135',heavy:'150 140 400 155',fade:'20 370 680 60'}[focus]:'0 0 720 440'}/></>:<canvas ref={canvas} aria-label={t('3D village that follows your idea. Drag to turn it.','आपकी बात मानने वाला 3D गाँव। घुमाने के लिए खींचें।')}/>}
           {!failed&&loading&&<span className="modelLoader" role="status">{t('Building Navgaon…','नवगाँव बन रहा है…')}</span>}
           <div className="galatKey">
-            <span><i className="oddDot"/>{total?t('Your law','आपका नियम'):t('Every law is ours','सब नियम हमारे')}</span>
-            {total>0&&<span><i className="dot"/>{t('Our universe','हमारा यूनिवर्स')}</span>}
+            <span><i className="oddDot"/>{total?t('Your idea','आपकी बात'):t('Everything is normal','सब सामान्य है')}</span>
+            {total>0&&<span><i className="dot"/>{t('Real life','असल में')}</span>}
           </div>
           {focus&&<button className="galatWide" onClick={()=>show(null)}>← {t('Whole village','पूरा गाँव')}</button>}
         </div>
@@ -155,20 +158,20 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
             <span><i className="oddDot"/><strong>{rows[focus][1].toFixed(2)} {unit}</strong></span>
             <span><i className="dot"/><strong>{rows[focus][2].toFixed(2)} {unit}</strong></span>
           </div><small>{idea(focus,hi).where}</small></>
-          :<small>{t('Three experiments share one clock. Switch on a law to change one.','तीन प्रयोग एक ही घड़ी से चलते हैं। कोई नियम चालू करके एक को बदलें।')}</small>}
+          :<small>{t('Nothing is strange yet. Pick an idea to change the village.','अभी सब सामान्य है। गाँव बदलने के लिए कोई बात चुनें।')}</small>}
         </div>
       </section>
       <aside className="notebook lawbook">
-        <h2>{t('What do you believe?','आप क्या मानते हैं?')}</h2>
+        <h2>{t('What do you think?','आप क्या सोचते हैं?')}</h2>
         <form onSubmit={e=>{e.preventDefault();listen()}}>
-          <input value={sentence} maxLength={140} onChange={e=>write(e.target.value)} aria-label={t('Your idea in your own words','अपने शब्दों में आपका विचार')} placeholder={t('e.g. bricks fall faster','जैसे: ईंट जल्दी गिरती है')}/>
-          <button disabled={sentence.trim().length<3} aria-label={t('Make it the law','इसे नियम बनाएँ')}><ArrowRight/></button>
+          <input value={sentence} maxLength={140} onChange={e=>write(e.target.value)} aria-label={t('Your idea in your own words','अपने शब्दों में आपका विचार')} placeholder={t('Example: bricks fall faster','जैसे: ईंट जल्दी गिरती है')}/>
+          <button disabled={sentence.trim().length<3} aria-label={t('Try it','आज़माएँ')}><ArrowRight/></button>
         </form>
-        <p className="heard" role="status">{reply||t('English, Hindi or Hinglish. Or switch on a law:','हिंदी, अंग्रेज़ी या हिंग्लिश। या कोई नियम चालू करें:')}</p>
+        <p className="heard" role="status">{reply||t('Type it in your own words, or tap one of these:','अपने शब्दों में लिखें या इनमें से एक चुनें:')}</p>
         <div className="laws">{beliefs.map(b=><button key={b} data-law={b} role="switch" aria-checked={world[b]} onClick={()=>{answer('');set(b,!world[b])}}>
-          <span>{idea(b,hi).name}<small>{idea(b,hi).law}</small></span><i aria-hidden="true"/>
+          <span>{idea(b,hi).name}<small>{idea(b,hi).example}</small></span><i aria-hidden="true"/>
         </button>)}</div>
-        <a className="primary" href="#paper" onClick={e=>{e.preventDefault();document.getElementById('paper')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}>{t('Read tomorrow’s paper','कल का अख़बार पढ़ें')} <ArrowDown size={19}/></a>
+        {count(world)>0&&<a className="primary" href="#paper" onClick={e=>{e.preventDefault();document.getElementById('paper')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}>{t('Next: read the village news','अब गाँव की ख़बर पढ़ें')} <ArrowDown size={19}/></a>}
       </aside>
     </div>
 
@@ -178,31 +181,34 @@ export default function Galat({hi,world,online}:{hi:boolean,world:World,online:b
       {rest.length>0&&<div className="columns">{rest.map(s=><article key={s.title}><h3>{s.title}</h3><p>{s.text}</p></article>)}</div>}
     </section>
     <div className="paperTools">
-      <button onClick={save}><Download/>{t('Save front page','पहला पन्ना सहेजें')}</button>
-      <button onClick={share}><Link2/>{t('Send this universe','यह यूनिवर्स भेजें')}</button>
-      {total>0&&<button onClick={()=>{answer('');show(null);go(ours)}}><RotateCcw/>{t('Back to our universe','हमारे यूनिवर्स में लौटें')}</button>}
+      <button onClick={save}><Download/>{t('Save the newspaper','अख़बार सहेजें')}</button>
+      <button onClick={share}><Link2/>{t('Send to a friend','दोस्त को भेजें')}</button>
+      {total>0&&<button onClick={()=>{answer('');show(null);go(ours)}}><RotateCcw/>{t('Make everything normal again','सब पहले जैसा करें')}</button>}
       <span role="status">{note}</span>
     </div>
-    <p className="modelNote">{t('Every number is worked out from the law with no air in the way. The people and the elephant are made up.','हर संख्या नियम से निकाली गई है और हवा का असर नहीं माना गया। लोग और हाथी काल्पनिक हैं।')}</p>
+    <details className="workings"><summary>{t('How did we get these numbers?','ये संख्याएँ कैसे निकलीं?')}</summary>
+      <p>{t('The story is made up. The numbers are worked out from the law, with no air slowing anything down.','कहानी काल्पनिक है। संख्याएँ नियम से निकाली गई हैं और हवा का असर नहीं माना गया।')}</p>
+      <ul>{beliefs.map(b=><li key={b}><b>{idea(b,hi).name}:</b> {idea(b,hi).law}</li>)}</ul>
+    </details>
 
     {total>0&&<section className="trial">
-      <h2>{total===1?t('Now put your law on trial','अब अपने नियम को परखें'):t('Now put your laws on trial','अब अपने नियमों को परखें')}</h2>
+      <h2>{total===1?t('Now the trial: is your idea true?','अब फ़ैसला: क्या आपकी बात सच है?'):t('Now the trial: are your ideas true?','अब फ़ैसला: क्या आपकी बातें सच हैं?')}</h2>
       {beliefs.filter(b=>world[b]).map(b=>{
         const i=idea(b,hi),row=atlas?.find(x=>x.law===b),votes=row?row.kept+row.changed:0,done=verdicts[b]
         return <article key={b} data-trial-law={b}>
-          <h3>{i.name}</h3>
+          <h3>“{i.name}”</h3>
           <div className="case">
-            <div><b><Quote/>{t('You’re in good company','आप अकेले नहीं')}</b><p>{i.company}</p></div>
+            <div><b><Quote/>{t('Many people thought so','बहुत लोग यही मानते थे')}</b><p>{i.company}</p></div>
             <div><b><ShieldQuestion/>{i.crackTitle}</b><p>{i.crack}</p></div>
-            <div><b><Check/>{t('Then someone checked','फिर किसी ने जाँचा')}</b><p>{i.proof} {online&&<a href={i.source} target="_blank" rel="noopener noreferrer">{i.by} ↗</a>}</p></div>
+            <div><b><Check/>{t('Then someone tested it','फिर किसी ने जाँचकर देखा')}</b><p>{i.proof} {online&&<a href={i.source} target="_blank" rel="noopener noreferrer">{i.by} ↗</a>}</p></div>
           </div>
           <div className="verdict">
-            {done?<p role="status">{done==='changed'?t('Mind changed. That is what a physicist does all day.','राय बदली। वैज्ञानिक रोज़ यही करते हैं।'):t('Fair enough. Try to break it in the lab.','ठीक है। प्रयोगशाला में इसे तोड़ने की कोशिश कीजिए।')}
+            {done?<p role="status">{done==='changed'?t('Good for you. Scientists change their minds all the time.','बहुत बढ़िया। वैज्ञानिक भी अक्सर अपनी राय बदलते हैं।'):t('Fair enough. Try the experiment and see if it holds.','ठीक है। प्रयोग करके देखें कि बात टिकती है या नहीं।')}
               {votes>0&&<> <strong data-atlas={b}>{t(`${row!.changed} of ${votes} ${votes===1?'person':'people'} changed their mind here.`,`यहाँ ${votes} में से ${row!.changed} ने राय बदली।`)}</strong></>}</p>
-            :<><span>{t('What do you say now?','अब क्या कहेंगे?')}</span>
+            :<><span>{t('What do you think now?','अब आप क्या सोचते हैं?')}</span>
               <button className="primary" data-verdict="changed" onClick={()=>rule(b,true)}>{t('I changed my mind','मेरी राय बदल गई')}</button>
-              <button data-verdict="kept" onClick={()=>rule(b,false)}>{t('I’m keeping my law','मेरा नियम ही सही')}</button></>}
-            <a href={'#v1-'+place[b]+'-0'}>{t('Test it in the lab','प्रयोग से जाँचें')} →</a>
+              <button data-verdict="kept" onClick={()=>rule(b,false)}>{t('I still think it’s true','मुझे अब भी यह सच लगता है')}</button></>}
+            <a href={'#v1-'+place[b]+'-0'}>{t('Try the experiment yourself','प्रयोग ख़ुद करके देखें')} →</a>
           </div>
         </article>
       })}
