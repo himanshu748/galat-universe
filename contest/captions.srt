@@ -1,0 +1,148 @@
+1
+00:00:00,700 --> 00:00:03,908
+In physics class, a wrong answer gets a red cross.
+
+2
+00:00:04,057 --> 00:00:07,031
+Then everyone moves on. The wrong idea stays.
+
+3
+00:00:07,181 --> 00:00:08,661
+But what if it were right?
+
+4
+00:00:10,111 --> 00:00:13,361
+This is Galat Universe. Galat is Hindi for wrong.
+
+5
+00:00:13,512 --> 00:00:17,807
+It was made for the AWS Amplify Your Ideas Competition.
+
+6
+00:00:18,708 --> 00:00:21,766
+You say what you believe. Heavier things fall faster?
+
+7
+00:00:22,566 --> 00:00:24,174
+Done. That's the law now.
+
+8
+00:00:25,324 --> 00:00:29,023
+The orange ball follows your law. The blue one follows ours.
+
+9
+00:00:29,123 --> 00:00:31,030
+And the elephant on the school roof?
+
+10
+00:00:31,130 --> 00:00:34,636
+It hits the courtyard at 620 metres a second.
+
+11
+00:00:34,736 --> 00:00:36,664
+Almost twice the speed of sound.
+
+12
+00:00:38,064 --> 00:00:40,376
+The morning paper reports the damage.
+
+13
+00:00:40,526 --> 00:00:43,969
+The story is a joke. The numbers come straight from your law.
+
+14
+00:00:44,119 --> 00:00:46,836
+Save the front page and send it to a friend.
+
+15
+00:00:47,736 --> 00:00:50,176
+Say things drop straight down when you let go.
+
+16
+00:00:50,276 --> 00:00:54,508
+Now a boy who hops in Lucknow lands 205 metres west.
+
+17
+00:00:54,608 --> 00:00:56,430
+The Earth moved on without him.
+
+18
+00:00:57,430 --> 00:01:00,040
+Say everything slows down unless you push it.
+
+19
+00:01:00,240 --> 00:01:05,134
+Lose one metre a second, every second, and the Moon stops in 17 minutes.
+
+20
+00:01:06,634 --> 00:01:08,391
+Then your law goes on trial.
+
+21
+00:01:08,541 --> 00:01:11,621
+Who believed it before you. Where it contradicts itself.
+
+22
+00:01:11,771 --> 00:01:13,677
+And the experiment that settled it.
+
+23
+00:01:13,828 --> 00:01:15,862
+Keep your law, or change your mind.
+
+24
+00:01:16,762 --> 00:01:18,562
+All of it works in Hindi too.
+
+25
+00:01:19,962 --> 00:01:21,826
+And a teacher can run it live.
+
+26
+00:01:22,026 --> 00:01:25,533
+Learners scan a code and vote in private, with no account.
+
+27
+00:01:25,733 --> 00:01:28,877
+This practice class has eleven simulated learners.
+
+28
+00:01:29,677 --> 00:01:31,967
+Nobody sees the votes until the reveal.
+
+29
+00:01:32,267 --> 00:01:35,049
+Then everyone watches the test and votes again.
+
+30
+00:01:35,349 --> 00:01:37,810
+Here, five of eleven changed their vote.
+
+31
+00:01:39,710 --> 00:01:42,491
+You can also check a law against your own video.
+
+32
+00:01:42,641 --> 00:01:44,655
+The clip never leaves your device.
+
+33
+00:01:45,855 --> 00:01:50,236
+It's one web app on Amplify Gen 3, built with the Amplify skill.
+
+34
+00:01:50,486 --> 00:01:53,651
+Hosting, Postgres and sign-in ship in one deploy.
+
+35
+00:01:53,901 --> 00:01:58,773
+The whole class runs inside one SQL function, so early votes can't leak.
+
+36
+00:01:59,023 --> 00:02:01,890
+And the Basic plan costs zero dollars a month.
+
+37
+00:02:03,390 --> 00:02:06,193
+Galat Universe. Bring your best wrong answer.
+
